@@ -23,7 +23,8 @@ describe.skipIf(!hasLocalDb)("mentor bookings", () => {
   let rivalTeam: TestTeam;
   const mentor = randomUUID();
   const service = randomUUID();
-  const slots = [randomUUID(), randomUUID(), randomUUID()];
+  const halfService = randomUUID();
+  const slots = [randomUUID(), randomUUID(), randomUUID(), randomUUID()];
 
   beforeAll(async () => {
     [member, rival, outsider] = await Promise.all([
@@ -46,15 +47,17 @@ describe.skipIf(!hasLocalDb)("mentor bookings", () => {
           is_simulated: true,
         }),
       () =>
-        db
-          .from("mentor_services")
-          .insert({
-            id: service,
+        db.from("mentor_services").insert([
+          { id: service, mentor_id: mentor, name: "Review", duration_min: 30, price: 75001 },
+          // 15% of 75010 is 11251.5, so the fee shows how round() breaks a tie.
+          {
+            id: halfService,
             mentor_id: mentor,
-            name: "Review",
-            duration_min: 30,
-            price: 75001,
-          }),
+            name: "Konsultasi",
+            duration_min: 60,
+            price: 75010,
+          },
+        ]),
       () =>
         db.from("mentor_slots").insert(
           slots.map((id, i) => ({
@@ -77,10 +80,19 @@ describe.skipIf(!hasLocalDb)("mentor bookings", () => {
     await deleteStudents();
   });
 
-  const book = (who: Student, teamId: string, slot: string) =>
-    who.db.rpc("create_booking", { p_team: teamId, p_service: service, p_slot: slot });
+  const book = (who: Student, teamId: string, slot: string, svc = service) =>
+    who.db.rpc("create_booking", { p_team: teamId, p_service: svc, p_slot: slot });
 
-  it("books a slot with the 20% platform fee, and a second call returns the same booking", async () => {
+  const split = async (id: string) =>
+    (
+      await member.db
+        .from("bookings")
+        .select("price, platform_fee, mentor_share")
+        .eq("id", id)
+        .single()
+    ).data;
+
+  it("books a slot with the 15% platform fee, and a second call returns the same booking", async () => {
     const first = await book(member, team.teamId, slots[0]!);
     expect(first.error).toBeNull();
     const again = await book(member, team.teamId, slots[0]!);
@@ -94,10 +106,16 @@ describe.skipIf(!hasLocalDb)("mentor bookings", () => {
     expect(data).toEqual({
       status: "pending_payment",
       price: 75001,
-      platform_fee: 15000,
-      mentor_share: 60001,
+      platform_fee: 11250,
+      mentor_share: 63751,
       is_simulated: true,
     });
+  });
+
+  it("rounds a fee that ends in .5 up, and the fee and mentor share add up to the price", async () => {
+    const { data: id, error } = await book(member, team.teamId, slots[3]!, halfService);
+    expect(error).toBeNull();
+    expect(await split(id!)).toEqual({ price: 75010, platform_fee: 11252, mentor_share: 63758 });
   });
 
   it("refuses a slot another team holds and a team the student isn't in", async () => {

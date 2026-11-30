@@ -48,7 +48,7 @@ export default async function CheckoutPage({ params, searchParams }: Props) {
   const status = BOOKING_STATUS[b.status];
   const rows = [
     { label: "Harga layanan", value: b.price },
-    { label: "Biaya platform Recomp AI (20%)", value: b.platform_fee, note: "dari harga" },
+    { label: "Biaya platform Recomp AI (15%)", value: b.platform_fee, note: "dari harga" },
     { label: "Diterima mentor", value: b.mentor_share },
   ];
 
