@@ -876,6 +876,9 @@ isOneToOne: false
 "mark_notifications_read":
 { Args: { "p_ids": (string)[] }; Returns: number
                            },
+"purge_finished_guidebook_extractions":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
 "ranking_candidates":
 { Args: { "p_team_role": string }; Returns: Json
                            },
