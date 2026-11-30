@@ -921,12 +921,12 @@ isOneToOne: false
 "submit_recommendation_feedback":
 { Args: { "p_candidate": string,"p_factors": Json,"p_feedback": Database["public"]['Enums']["feedback_t"],"p_score": number,"p_team_role": string }; Returns: undefined
                            },
-"trial_metrics":
-{ Args: Record<PropertyKey, never>; Returns: Json
-                           }
 "submit_teammate_review":
 { Args: { "p_comment": string,"p_rating": number,"p_reviewee": string,"p_team": string }; Returns: undefined
                            },
+"trial_metrics":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           }
           }
           Enums: {
             "access_source_t": "free_preview"|"promo"|"simulated_payment"|"admin","agent_t": "guidebook"|"recruiter"|"case_feedback","app_role_t": "user"|"admin","approval_t": "pending"|"approved"|"rejected"|"auto","booking_status_t": "pending_payment"|"paid"|"done"|"cancelled","comp_category_t": "hackathon"|"it_competition"|"ui_ux"|"data"|"business_case"|"paper","comp_result_t": "participant"|"finalist"|"winner_1"|"winner_2"|"winner_3"|"honorable","extraction_status_t": "processing"|"draft"|"reviewed"|"failed","feedback_t": "fit"|"not_fit","goal_t": "win"|"learn","invite_dir_t": "invite"|"apply","invite_status_t": "pending"|"accepted"|"declined"|"cancelled"|"expired","question_type_t": "mcq"|"case","role_source_t": "guidebook"|"criteria"|"template"|"manual","team_status_t": "forming"|"complete"|"archived","work_time_t": "morning"|"afternoon"|"night"|"flexible"
