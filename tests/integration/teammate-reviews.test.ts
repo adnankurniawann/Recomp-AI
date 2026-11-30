@@ -54,11 +54,25 @@ describe.skipIf(!hasLocalDb)("teammate reviews", () => {
     await setEventDate("2020-01-01");
     expect((await review(leader, member, 4)).error).toBeNull();
     expect((await review(leader, member, 5)).error).toBeNull();
-    const { data } = await outsider.db
+    const { data } = await leader.db
       .from("teammate_reviews")
       .select("rating, comment")
       .eq("reviewee_id", member.profileId);
     expect(data).toEqual([{ rating: 5, comment: "Rajin" }]);
+  });
+
+  it("hides who rated whom from everyone but the reviewer", async () => {
+    for (const by of [outsider, member]) {
+      const { data } = await by.db
+        .from("teammate_reviews")
+        .select("reviewer_id")
+        .eq("reviewee_id", member.profileId);
+      expect(data).toEqual([]);
+    }
+    const { data } = await outsider.db.rpc("teammate_review_summary", {
+      p_profile: member.profileId,
+    });
+    expect(data).toEqual({ count: 1, average: 5, comments: [{ comment: "Rajin", rating: 5 }] });
   });
 
   it("refuses outsiders, self-reviews and direct inserts", async () => {

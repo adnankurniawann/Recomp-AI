@@ -930,6 +930,9 @@ isOneToOne: false
 "submit_teammate_review":
 { Args: { "p_comment": string,"p_rating": number,"p_reviewee": string,"p_team": string }; Returns: undefined
                            },
+"teammate_review_summary":
+{ Args: { "p_profile": string }; Returns: Json
+                           },
 "trial_metrics":
 { Args: Record<PropertyKey, never>; Returns: Json
                            }
