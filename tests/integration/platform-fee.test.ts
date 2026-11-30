@@ -15,7 +15,7 @@ import {
 
 type BookingStatus = Database["public"]["Enums"]["booking_status_t"];
 
-// F-MNT-03: the tiered platform fee (mentor_fee_rate, mentor_fee_threshold, migration 0022).
+// F-MNT-03: the tiered platform fee (mentor_fee_rate, mentor_fee_threshold, migration 0024).
 // The threshold is 10 sessions; a session is a booking that is 'paid' or 'done'.
 describe.skipIf(!hasLocalDb)("tiered platform fee", () => {
   let member: Student;

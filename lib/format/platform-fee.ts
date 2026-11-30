@@ -1,7 +1,7 @@
 /**
  * The reduced platform fee for active mentors, in percent. The tier itself (rates and the session
  * threshold) lives in SQL: mentor_fee_rate() and mentor_fee_threshold() in
- * supabase/migrations/0022_mentor_fee_tiers.sql. Keep this in step with mentor_fee_rate().
+ * supabase/migrations/0024_mentor_fee_tiers.sql. Keep this in step with mentor_fee_rate().
  */
 export const ACTIVE_MENTOR_FEE_PERCENT = 10;
 
