@@ -1,4 +1,4 @@
-import { FolderOpen, Pencil, Trophy } from "lucide-react";
+import { FolderOpen, Pencil, Star, Trophy } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -96,6 +96,45 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
             </Card>
           ) : (
             <EmptyState icon={Trophy} title="Belum ada riwayat lomba" />
+          )}
+        </section>
+
+        <section className="flex flex-col gap-3" aria-labelledby="reviews-label">
+          <h2 id="reviews-label" className={SECTION_LABEL}>
+            Ulasan rekan tim
+          </h2>
+          {profile.reviews.average !== null ? (
+            <Card padding="lg" className="flex flex-col gap-4">
+              <p className="flex items-center gap-2 text-ink-2">
+                <Star
+                  aria-hidden
+                  size={20}
+                  strokeWidth={1.75}
+                  className="fill-warning text-warning"
+                />
+                <span className="font-mono text-xl font-medium text-ink-strong tabular-nums">
+                  {profile.reviews.average.toLocaleString("id-ID", { maximumFractionDigits: 1 })}
+                </span>
+                <span className="text-sm">
+                  dari 5 · <span className="font-mono tabular-nums">{profile.reviews.count}</span>{" "}
+                  ulasan
+                </span>
+              </p>
+              {profile.reviews.comments.length > 0 && (
+                <ul className="flex flex-col gap-2">
+                  {profile.reviews.comments.map((r, i) => (
+                    <li key={i} className="flex gap-2 text-sm text-ink">
+                      <span className="shrink-0 font-mono text-[13px] text-ink-3 tabular-nums">
+                        {r.rating}★
+                      </span>
+                      <span>“{r.comment}”</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Card>
+          ) : (
+            <p className="text-sm text-ink-3">Belum ada ulasan dari rekan tim.</p>
           )}
         </section>
 
