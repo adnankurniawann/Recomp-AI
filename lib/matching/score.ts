@@ -1,6 +1,7 @@
 // Candidate score as pure functions (PRD §7.3, §7.5, ADR 0002). Filters 1–6 of PRD §7.2 run in
 // SQL (`ranking_candidates`); filter 7 and the score run here.
 import { buildReasons } from "./reasons";
+import { reviewsCount, teamworkShift } from "./teamwork";
 import type {
   CandidateInput,
   MatchingConfig,
@@ -27,10 +28,6 @@ export const DEFAULT_MATCHING_CONFIG: MatchingConfig = {
   reviewMinCount: 3,
 };
 
-/** Ratings count only from this many reviews on, so one or two reviews can't swing a newcomer. */
-export const reviewsCount = (reviews: CandidateInput["reviews"], cfg: MatchingConfig) =>
-  !!reviews && reviews.count > 0 && reviews.count >= cfg.reviewMinCount;
-
 /**
  * Teammate rating as 0..1: (average − 1) / 4, so 1 star = 0, 3 stars = 0.5, 5 stars = 1.
  * Below reviewMinCount reviews it is the neutral 0.5 (3/5), which shifts the score by 0.
@@ -42,13 +39,6 @@ export function teamworkFactor(reviews: CandidateInput["reviews"], cfg: Matching
 }
 
 const avg = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
-
-/**
- * Teamwork is a bonus or penalty on top of the other five factors: ±weight at 5 or 1 stars, 0 at
- * the neutral 3. So candidates without reviews keep exactly the score they had before reviews.
- * An older matching_config row may have no teamwork weight yet.
- */
-export const teamworkShift = (teamwork: number, weight = 0) => weight * (2 * teamwork - 1);
 
 export function scoreCandidate(
   role: RoleRequirement,
