@@ -1,3 +1,4 @@
+import { z } from "zod";
 import "server-only";
 import { cache } from "react";
 import {
@@ -79,6 +80,12 @@ export interface PublicProfile {
   };
 }
 
+const ReviewSummary = z.object({
+  count: z.coerce.number(),
+  average: z.coerce.number().nullable(),
+  comments: z.array(z.object({ comment: z.string(), rating: z.number() })),
+});
+
 const PROFILE_COLUMNS =
   "id, user_id, username, full_name, avatar_url, campus, major, entry_year, bio, preferred_roles, hours_per_week, goal, work_time, open_to_invite, onboarding_done, is_simulated";
 
@@ -119,11 +126,8 @@ export const loadPublicProfile = cache(async function loadPublicProfile(
       .select("competition:competitions(slug, name, category, registration_deadline)")
       .eq("profile_id", p.id),
     supabase.auth.getUser(),
-    supabase
-      .from("teammate_reviews")
-      .select("rating, comment")
-      .eq("reviewee_id", p.id)
-      .order("updated_at", { ascending: false }),
+    // Anonymous summary: RLS hides who rated whom (migration 0022).
+    supabase.rpc("teammate_review_summary", { p_profile: p.id }),
   ]);
   for (const r of [skills, history, portfolio, interests, reviews]) {
     if (r.error) throw new Error(`public profile rows: ${r.error.message}`);
@@ -144,7 +148,7 @@ export const loadPublicProfile = cache(async function loadPublicProfile(
     )
     .sort((a, b) => b.level - a.level || a.name.localeCompare(b.name, "id"));
   const skillNames = new Map(skillList.map((s) => [s.skillId, s.name]));
-  const ratings = reviews.data ?? [];
+  const summary = ReviewSummary.parse(reviews.data);
 
   return {
     id: p.id,
@@ -184,13 +188,9 @@ export const loadPublicProfile = cache(async function loadPublicProfile(
       skillNames: item.skill_ids.flatMap((id) => (skillNames.has(id) ? [skillNames.get(id)!] : [])),
     })),
     reviews: {
-      count: ratings.length,
-      average: ratings.length
-        ? ratings.reduce((sum, r) => sum + r.rating, 0) / ratings.length
-        : null,
-      comments: ratings
-        .flatMap((r) => (r.comment ? [{ comment: r.comment, rating: r.rating }] : []))
-        .slice(0, 5),
+      count: summary.count,
+      average: summary.count ? summary.average : null,
+      comments: summary.comments,
     },
     interests: (interests.data ?? [])
       .flatMap((i) => (i.competition ? [i.competition] : []))
