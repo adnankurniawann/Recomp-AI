@@ -74,13 +74,13 @@ describe.skipIf(!hasLocalDb)("teammate reviews", () => {
     expect(error?.code).toBe("42501");
   });
 
-  it("adds a ±10-point teamwork weight with a neutral 3-star prior", async () => {
+  it("adds a ±10-point teamwork weight with a 3-review minimum", async () => {
     const { data } = await admin()
       .from("matching_config")
-      .select("weights, review_prior")
+      .select("weights, review_min_count")
       .eq("active", true)
       .single();
     expect((data?.weights as Record<string, number>).teamwork).toBe(0.1);
-    expect(Number(data?.review_prior)).toBe(3);
+    expect(data?.review_min_count).toBe(3);
   });
 });

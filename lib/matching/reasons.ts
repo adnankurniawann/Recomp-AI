@@ -1,6 +1,6 @@
 // One-line reasons from code templates, never an LLM (PRD §7.4, ADR 0002).
 import { COMPETITION_CATEGORY_LABELS, LEVEL_LABELS } from "../constants";
-import { teamworkShift } from "./score";
+import { reviewsCount, teamworkShift } from "./score";
 import type {
   CandidateInput,
   FactorKey,
@@ -103,7 +103,7 @@ export function buildReasons({
   }
 
   const reviews = cand.reviews;
-  if (reviews && reviews.count > 0) {
+  if (reviews && reviewsCount(reviews, cfg)) {
     const avg = (reviews.sum / reviews.count).toLocaleString("id-ID", { maximumFractionDigits: 1 });
     add("teamwork", "teamwork", `Rating rekan tim ${avg}/5 dari ${reviews.count} ulasan`, "star");
   }

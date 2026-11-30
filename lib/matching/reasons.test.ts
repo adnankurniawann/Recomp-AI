@@ -74,8 +74,9 @@ describe("buildReasons (PRD §7.4)", () => {
   });
 });
 
-it("names the teammate rating only when there are reviews", () => {
+it("names the teammate rating only once it counts (3 reviews)", () => {
   expect(codes(dinda)).not.toContain("teamwork");
+  expect(codes({ ...dinda, reviews: { count: 2, sum: 10 } })).not.toContain("teamwork");
   expect(text({ ...dinda, reviews: { count: 3, sum: 14 } }, "teamwork")).toBe(
     "Rating rekan tim 4,7/5 dari 3 ulasan",
   );

@@ -2,11 +2,10 @@
 -- (lib/matching/score.ts), so later teams see how a candidate works with others (ADR 0002).
 
 -- Matching config: teamwork moves the score by at most ±weight (0.1 = ±10 points) on top of the
--- other five factors, which keep their weights. A profile counts review_prior_count extra ratings
--- of review_prior (3 stars, neutral), so no reviews means no change and one review moves little.
+-- other five factors, which keep their weights. Ratings count only once a profile has
+-- review_min_count reviews; with fewer, teamwork is the neutral 0.5 (3/5) and moves nothing.
 alter table matching_config
-  add column review_prior       numeric not null default 3,
-  add column review_prior_count numeric not null default 2,
+  add column review_min_count smallint not null default 3 check (review_min_count >= 1),
   alter column weights set default
     '{"coverage":0.4,"level":0.2,"availability":0.2,"experience":0.1,"fit":0.1,"teamwork":0.1}';
 
@@ -62,8 +61,7 @@ begin
         'optional_bonus',     c.optional_bonus,
         'experience_cap',     c.experience_cap,
         'podium_bonus',       c.podium_bonus,
-        'review_prior',       c.review_prior,
-        'review_prior_count', c.review_prior_count
+        'review_min_count',   c.review_min_count
       )
       from matching_config c where c.active
     ),

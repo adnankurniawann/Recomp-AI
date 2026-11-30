@@ -112,16 +112,18 @@ describe("teammate reviews", () => {
     expect(reviewed(0, 0).score).toBe(92);
   });
 
-  it("adds points for good ratings and takes them for bad ones, at most ±weight", () => {
-    expect(reviewed(4, 20).score).toBeGreaterThan(92);
-    expect(reviewed(4, 4).score).toBeLessThan(92);
-    // 1000 five-star reviews approach +10 points, but the score never passes 100.
-    expect(reviewed(1000, 5000).score).toBe(100);
-    expect(reviewed(1000, 1000).score).toBe(82);
+  it("stays neutral below 3 reviews, however good or bad", () => {
+    expect(teamworkFactor({ count: 2, sum: 10 }, cfg)).toBe(0.5);
+    expect(reviewed(2, 10).score).toBe(92);
+    expect(reviewed(2, 2).score).toBe(92);
   });
 
-  it("moves little on a single review", () => {
-    // One 5-star review: (5 + 3·2) / 3 = 3.67 stars, +3.3 points on 92.2.
-    expect(reviewed(1, 5).score).toBe(96);
+  it("uses (average − 1) / 4 from 3 reviews on, moving the score at most ±weight", () => {
+    expect(teamworkFactor({ count: 3, sum: 12 }, cfg)).toBe(0.75);
+    // 4 stars: 0.1 × (2 × 0.75 − 1) = +5 points on 92.2.
+    expect(reviewed(3, 12).score).toBe(97);
+    // 1 star: −10 points. 5 stars would be +10, but the score never passes 100.
+    expect(reviewed(3, 3).score).toBe(82);
+    expect(reviewed(3, 15).score).toBe(100);
   });
 });

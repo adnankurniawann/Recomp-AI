@@ -24,17 +24,20 @@ export const DEFAULT_MATCHING_CONFIG: MatchingConfig = {
   optionalBonus: 0.1,
   experienceCap: 3,
   podiumBonus: 0.2,
-  reviewPrior: 3,
-  reviewPriorCount: 2,
+  reviewMinCount: 3,
 };
 
+/** Ratings count only from this many reviews on, so one or two reviews can't swing a newcomer. */
+export const reviewsCount = (reviews: CandidateInput["reviews"], cfg: MatchingConfig) =>
+  !!reviews && reviews.count > 0 && reviews.count >= cfg.reviewMinCount;
+
 /**
- * Teammate rating as 0..1 (1 star = 0, 3 stars = 0.5, 5 stars = 1). The prior pulls few reviews
- * toward 3 stars, so a newcomer is neither punished nor one 5-star review away from the top.
+ * Teammate rating as 0..1: (average − 1) / 4, so 1 star = 0, 3 stars = 0.5, 5 stars = 1.
+ * Below reviewMinCount reviews it is the neutral 0.5 (3/5), which shifts the score by 0.
  */
 export function teamworkFactor(reviews: CandidateInput["reviews"], cfg: MatchingConfig): number {
-  const { count = 0, sum = 0 } = reviews ?? {};
-  const avg = (sum + cfg.reviewPrior * cfg.reviewPriorCount) / (count + cfg.reviewPriorCount || 1);
+  if (!reviewsCount(reviews, cfg)) return 0.5;
+  const avg = reviews!.sum / reviews!.count;
   return Math.min(Math.max((avg - 1) / 4, 0), 1);
 }
 

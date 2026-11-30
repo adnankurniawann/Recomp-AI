@@ -52,8 +52,7 @@ export interface MatchingConfig {
   optionalBonus: number; // 0.1
   experienceCap: number; // 3
   podiumBonus: number; // 0.2
-  reviewPrior: number; // 3 stars: neutral, assumed for a profile with no reviews yet
-  reviewPriorCount: number; // 2, how many reviews the prior is worth
+  reviewMinCount: number; // 3: fewer teammate reviews than this count as neutral
 }
 
 export type ReasonIcon =

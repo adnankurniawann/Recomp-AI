@@ -47,8 +47,7 @@ export const RankingSource = z.object({
       optional_bonus: num,
       experience_cap: num,
       podium_bonus: num,
-      review_prior: num.default(DEFAULT_MATCHING_CONFIG.reviewPrior),
-      review_prior_count: num.default(DEFAULT_MATCHING_CONFIG.reviewPriorCount),
+      review_min_count: num.default(DEFAULT_MATCHING_CONFIG.reviewMinCount),
     })
     .nullable(),
   skill_names: z.array(z.object({ id: z.number().int(), name: z.string() })),
@@ -83,8 +82,7 @@ export function toMatchingConfig(row: RankingSource["config"]): MatchingConfig {
     optionalBonus: row.optional_bonus,
     experienceCap: row.experience_cap,
     podiumBonus: row.podium_bonus,
-    reviewPrior: row.review_prior,
-    reviewPriorCount: row.review_prior_count,
+    reviewMinCount: row.review_min_count,
   };
 }
 
