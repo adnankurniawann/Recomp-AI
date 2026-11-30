@@ -10,6 +10,7 @@ import {
   RoleRow,
   SentInvites,
 } from "@/components/team/team-dashboard";
+import { TeammateReviews, type ReviewableMember } from "@/components/team/teammate-reviews";
 import { buttonClasses } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { KpiStrip, type KpiItem } from "@/components/ui/kpi-strip";
@@ -42,6 +43,18 @@ export default async function TeamPage({ params, searchParams }: Props) {
   const emptyRoles = team.roles.filter((r) => !r.filled);
   const pending = team.invites.filter((i) => i.status === "pending").length;
   const status = TEAM_STATUS[team.status];
+  const teammates: ReviewableMember[] = team.roles.flatMap((r) =>
+    r.members
+      .filter((m) => m.profileId !== viewer.profileId)
+      .map((m) => ({
+        profileId: m.profileId,
+        fullName: m.fullName,
+        avatarUrl: m.avatarUrl,
+        roleName: r.name,
+        colorKey: r.colorKey,
+        saved: team.myReviews[m.profileId] ?? null,
+      })),
+  );
 
   const kpis: KpiItem[] = [
     {
@@ -137,6 +150,19 @@ export default async function TeamPage({ params, searchParams }: Props) {
       </div>
 
       {team.suggestions && <CompleteCard suggestions={team.suggestions} />}
+
+      {viewer.isMember && team.reviewsOpen && teammates.length > 0 && (
+        <Card padding="lg" className="flex flex-col gap-4 max-sm:px-4">
+          <div className="flex flex-col gap-1">
+            <SectionLabel>Ulasan rekan tim</SectionLabel>
+            <p className="text-sm text-ink-2">
+              Lombanya sudah selesai. Gimana rasanya kerja bareng mereka? Rating kamu ikut dipakai
+              saat mereka direkomendasikan ke tim lain, dan komentarnya tampil tanpa nama kamu.
+            </p>
+          </div>
+          <TeammateReviews teamId={team.id} members={teammates} />
+        </Card>
+      )}
 
       {viewer.isLeader && team.status === "forming" && emptyRoles.length > 0 && (
         <section id="kandidat" aria-label="Kandidat per role" className="scroll-mt-20">

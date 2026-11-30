@@ -38,6 +38,7 @@ export const ERROR_MESSAGES = {
   SLOTS_EXCEED_MAX: "Total slot melebihi batas tim lomba.",
   NOT_LEADER: "Hanya ketua tim yang bisa melakukan ini.",
   NOT_MEMBER: "Kamu bukan anggota tim ini.",
+  COMPETITION_NOT_OVER: "Ulasan bisa diberikan setelah lombanya selesai.",
   TOO_MANY_SUGGESTIONS: "Kamu masih punya 5 usulan lomba yang menunggu verifikasi.",
   ROLE_FULL: "Role ini sudah penuh.",
   ROLE_NOT_FOUND: "Role tidak ditemukan.",

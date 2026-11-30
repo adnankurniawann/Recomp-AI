@@ -727,6 +727,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"teammate_reviews": {
+                  Row: {
+                    "comment": string | null,"created_at": string,"rating": number,"reviewee_id": string,"reviewer_id": string,"team_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "comment"?: string | null,"created_at"?: string,"rating": number,"reviewee_id": string,"reviewer_id": string,"team_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "comment"?: string | null,"created_at"?: string,"rating"?: number,"reviewee_id"?: string,"reviewer_id"?: string,"team_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "teammate_reviews_reviewee_id_fkey"
+      columns: ["reviewee_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "teammate_reviews_reviewer_id_fkey"
+      columns: ["reviewer_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "teammate_reviews_team_id_fkey"
+      columns: ["team_id"]
+isOneToOne: false
+      referencedRelation: "teams"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"teams": {
                   Row: {
                     "competition_id": string,"created_at": string,"extraction_id": string | null,"goal": Database["public"]['Enums']["goal_t"],"id": string,"leader_id": string,"name": string,"status": Database["public"]['Enums']["team_status_t"],"updated_at": string,"work_time": Database["public"]['Enums']["work_time_t"]
@@ -889,6 +921,9 @@ isOneToOne: false
 "trial_metrics":
 { Args: Record<PropertyKey, never>; Returns: Json
                            }
+"submit_teammate_review":
+{ Args: { "p_comment": string,"p_rating": number,"p_reviewee": string,"p_team": string }; Returns: undefined
+                           },
           }
           Enums: {
             "access_source_t": "free_preview"|"promo"|"simulated_payment"|"admin","agent_t": "guidebook"|"recruiter"|"case_feedback","app_role_t": "user"|"admin","approval_t": "pending"|"approved"|"rejected"|"auto","booking_status_t": "pending_payment"|"paid"|"done"|"cancelled","comp_category_t": "hackathon"|"it_competition"|"ui_ux"|"data"|"business_case"|"paper","comp_result_t": "participant"|"finalist"|"winner_1"|"winner_2"|"winner_3"|"honorable","extraction_status_t": "processing"|"draft"|"reviewed"|"failed","feedback_t": "fit"|"not_fit","goal_t": "win"|"learn","invite_dir_t": "invite"|"apply","invite_status_t": "pending"|"accepted"|"declined"|"cancelled"|"expired","question_type_t": "mcq"|"case","role_source_t": "guidebook"|"criteria"|"template"|"manual","team_status_t": "forming"|"complete"|"archived","work_time_t": "morning"|"afternoon"|"night"|"flexible"

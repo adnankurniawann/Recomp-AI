@@ -3,6 +3,7 @@ import { isRoleKey, type CompCategory, type RoleKey, type RoleSource } from "@/l
 import type { InviteStatus } from "@/lib/invites/status";
 import { loadCourseCatalog, type CourseCard } from "@/lib/learn/catalog";
 import { requiredSkillIdsFromJson } from "@/lib/profile/suggest";
+import { todayIso } from "@/lib/format/date";
 import { createClient } from "@/lib/supabase/server";
 import { publicStorageUrl } from "@/lib/supabase/storage";
 import type { Enums } from "@/lib/supabase/types";
@@ -50,12 +51,19 @@ export interface TeamDashboard {
     teamMax: number;
     deadline: string | null;
   };
+  /**
+   * Teammate reviews open once the competition is over (event date, else deadline, has passed)
+   * or the team is archived; the same rule as submit_teammate_review (migration 0019).
+   */
+  reviewsOpen: boolean;
+  /** The viewer's own ratings of teammates, by profile id. Members only. */
+  myReviews: Record<string, { rating: number; comment: string | null }>;
   roles: DashboardRole[];
   /** "Skill wajib yang belum tertutup" (F-TEM-04). */
   gap: string[];
   /** Students who marked the competition, the pool the ranking draws from. */
   interestCount: number;
-  viewer: { isLeader: boolean; isMember: boolean; leaderName: string };
+  viewer: { profileId: string | null; isLeader: boolean; isMember: boolean; leaderName: string };
   /** Leader only; empty for anyone else. */
   invites: {
     id: string;
@@ -99,7 +107,7 @@ export async function loadTeamDashboard(id: string): Promise<TeamDashboard | nul
       .from("teams")
       .select(
         `id, name, status, leader_id,
-         competition:competitions(id, slug, name, category, team_max, registration_deadline),
+         competition:competitions(id, slug, name, category, team_max, registration_deadline, event_date),
          team_roles(id, name, color_key, source, source_page, source_criterion, required_skills, slots, sort),
          team_members(team_role_id, is_leader, joined_at,
            profile:profiles(id, username, full_name, avatar_url, is_simulated))`,
@@ -161,7 +169,10 @@ export async function loadTeamDashboard(id: string): Promise<TeamDashboard | nul
   );
   const allSkillIds = [...new Set(rawRoles.flatMap((x) => x.skillIds))];
 
-  const [skills, interests, invites, suggestions, bookings] = await Promise.all([
+  const over = t.competition.event_date ?? t.competition.registration_deadline;
+  const reviewsOpen = t.status === "archived" || (!!over && over < todayIso());
+
+  const [skills, interests, invites, suggestions, bookings, myReviews] = await Promise.all([
     allSkillIds.length
       ? supabase.from("skills").select("id, name").in("id", allSkillIds)
       : Promise.resolve({ data: [] as { id: number; name: string }[] }),
@@ -182,6 +193,13 @@ export async function loadTeamDashboard(id: string): Promise<TeamDashboard | nul
       : Promise.resolve({ data: [] }),
     t.status === "complete" ? loadSuggestions(t.competition.category) : Promise.resolve(null),
     isMember ? loadBookings(t.id) : Promise.resolve([]),
+    isMember && reviewsOpen
+      ? supabase
+          .from("teammate_reviews")
+          .select("reviewee_id, rating, comment")
+          .eq("team_id", t.id)
+          .eq("reviewer_id", me!)
+      : Promise.resolve({ data: [] }),
   ]);
   const skillName = new Map((skills.data ?? []).map((s) => [s.id, s.name]));
 
@@ -196,6 +214,10 @@ export async function loadTeamDashboard(id: string): Promise<TeamDashboard | nul
       teamMax: t.competition.team_max,
       deadline: t.competition.registration_deadline,
     },
+    reviewsOpen,
+    myReviews: Object.fromEntries(
+      (myReviews.data ?? []).map((r) => [r.reviewee_id, { rating: r.rating, comment: r.comment }]),
+    ),
     roles: rawRoles.map(({ r, skillIds, members: roleMembers }) => ({
       id: r.id,
       name: r.name,
@@ -211,6 +233,7 @@ export async function loadTeamDashboard(id: string): Promise<TeamDashboard | nul
     gap: gapIds.flatMap((s) => skillName.get(s) ?? []),
     interestCount: interests.count ?? 0,
     viewer: {
+      profileId: me ?? null,
       isLeader,
       isMember,
       leaderName: members.find((m) => m.isLeader)?.fullName ?? "",
