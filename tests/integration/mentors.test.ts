@@ -69,8 +69,8 @@ describe.skipIf(!hasLocalDb)("mentor RLS", () => {
         service_id: service,
         slot_id: slot,
         price: 75000,
-        platform_fee: 15000,
-        mentor_share: 60000,
+        platform_fee: 11250,
+        mentor_share: 63750,
       }),
     ];
     for (const step of steps) {

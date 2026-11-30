@@ -514,7 +514,7 @@ Lihat wireframe di bagian 10.8.
 
 **F-MNT-03 Booking dan pembayaran simulasi (P1)**
 1. Pilih tim (harus ketua atau anggota tim), layanan, dan jadwal.
-2. Halaman checkout simulasi: rincian layanan, total, potongan platform 20% [USULAN], bagian mentor, banner kuning "Ini pembayaran simulasi. Tidak ada uang yang ditarik".
+2. Halaman checkout simulasi: rincian layanan, total, potongan platform 15%, bagian mentor, banner kuning "Ini pembayaran simulasi. Tidak ada uang yang ditarik". Menurunkan potongan ke 10% untuk mentor yang sudah menyelesaikan lebih banyak sesi adalah rencana ke depan, bukan bagian versi 1.
 3. Tombol "Bayar (Simulasi)" mengubah status booking menjadi `paid` dan slot jadwal menjadi terpakai.
 4. Kontak mentor dan jadwal muncul di dashboard tim pada kartu "Sesi mentor".
 
@@ -1378,8 +1378,8 @@ Hover kartu: foto sedikit membesar (scale 1.03), kartu naik 2 px. Klik membuka `
 │ Ringkasan                                                                │
 │ Review proposal · Nama Mentor · Sab 23 Nov 19.00 · Tim Ombak             │
 │ Harga layanan                                      Rp75.000              │
-│ Biaya platform Recomp AI (20%)                     Rp15.000 (dari harga) │
-│ Diterima mentor                                    Rp60.000              │
+│ Biaya platform Recomp AI (15%)                     Rp11.250 (dari harga) │
+│ Diterima mentor                                    Rp63.750              │
 │ Total dibayar tim                                  Rp75.000              │
 │                    [ Bayar (Simulasi) ]                                  │
 ```
@@ -2067,7 +2067,7 @@ create policy "contacts writable by owner" on profile_contacts
 | `record_case_attempt(p_question uuid, p_text text, p_feedback jsonb, p_score numeric)` | Maksimal 3 percobaan | `api/ai/case-feedback` |
 | `redeem_promo(p_code text, p_course uuid)` | Cek kuota dan masa berlaku, tambah `course_access` | `belajar/actions.ts` |
 | `simulate_course_purchase(p_course uuid)` | Tambah `course_access` sumber `simulated_payment` | `belajar/actions.ts` |
-| `create_booking(p_team uuid, p_service uuid, p_slot uuid)` | Cek anggota tim dan slot kosong. Hitung `platform_fee = round(price × 0,2)`, `mentor_share = price − platform_fee` | `mentor/actions.ts` |
+| `create_booking(p_team uuid, p_service uuid, p_slot uuid)` | Cek anggota tim dan slot kosong. Hitung `platform_fee = round(price × 0,15)`, `mentor_share = price − platform_fee` | `mentor/actions.ts` |
 | `simulate_booking_payment(p_booking uuid)` | Status `paid`, `paid_at`, slot terpakai, notifikasi | `mentor/actions.ts` |
 | `expire_old_invites()` | Undangan `pending` lebih dari 7 hari jadi `expired`. Dijadwalkan harian dengan `pg_cron` | Cron |
 
@@ -2303,7 +2303,7 @@ SUPABASE_SERVICE_ROLE_KEY=        # hanya server dan skrip seed
 GEMINI_API_KEY=                   # kosong = fitur AI memakai cadangan
 GEMINI_MODEL=                     # isi dengan model Gemini Flash terbaru di akun tim
 DEMO_MODE=false                   # true = ekstraksi memakai hasil tersimpan, tanpa LLM
-PLATFORM_FEE_PERCENT=20
+PLATFORM_FEE_PERCENT=15
 ```
 
 ### 18.2 Setup lokal
@@ -2653,5 +2653,5 @@ Isi `AGENTS.md`: peta repo, perintah, peta bagian PRD, delapan aturan domain, at
 - [ ] Siapa yang punya akses admin di Supabase dan Vercel?
 - [ ] Logo dan domain Recomp AI. Sementara: huruf "r" di kotak biru (bagian 9.7).
 - [ ] Mentor asli yang bisa dimintai izin untuk demo.
-- [ ] Persentase potongan platform (usulan 20%) dan harga layanan contoh.
+- [ ] Persentase potongan platform (15%, sebelumnya diusulkan 20%) dan harga layanan contoh.
 - [ ] Biaya semifinal dari panitia dan siapa yang membayar.

@@ -138,8 +138,8 @@ test("a team member books, pays (simulated) and sees the session on the team pag
   await expect(
     page.getByText("Ini pembayaran simulasi. Tidak ada uang yang ditarik."),
   ).toBeVisible();
-  await expect(page.getByText("Rp18.000")).toBeVisible(); // 20% of Rp90.000
-  await expect(page.getByText("Rp72.000")).toBeVisible();
+  await expect(page.getByText("Rp13.500")).toBeVisible(); // 15% of Rp90.000
+  await expect(page.getByText("Rp76.500")).toBeVisible();
   await page.getByRole("button", { name: "Bayar (Simulasi)" }).click();
 
   await expect(page).toHaveURL(new RegExp(`/tim/${teamId}$`));

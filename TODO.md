@@ -199,5 +199,5 @@ From PRD §24. Each one needs an owner before H1.
 - [ ] Who has admin access to Supabase and Vercel
 - [ ] Final logo and domain (logo proposed in [docs/brand](docs/brand/README.md), needs team approval; domain still open)
 - [ ] Real mentors who can give written permission
-- [ ] Platform fee (proposed 20%) and sample service prices
+- [ ] Platform fee (15%, first proposed at 20%) and sample service prices
 - [ ] Semifinal fee and who pays
