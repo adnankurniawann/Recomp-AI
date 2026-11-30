@@ -197,11 +197,13 @@ Added by the team, outside PRD v1.2 (PR #125), from Adnan:
 
 ## M4 Final Day, Dec 16
 
-Don't start these before Final Day ([ADR 0007](docs/adr/0007-three-tasks-left-for-final-day.md)).
+Don't start these before Final Day ([ADR 0010](docs/adr/0010-final-day-chat-feed-and-mentor-recommendations.md)).
+The same three areas as section 5.4 of the semifinal proposal:
 
-- [ ] #52 Apply to a team (F-INV-05)
-- [ ] #53 Suggest the next competition for a complete team
-- [ ] #54 Mentor ratings and reviews (F-MNT-06)
+- [ ] In-app chat and user reports: candidate and leader chat before an invite, mentor inbox,
+  reports queue on the admin page
+- [ ] Home feed with boosted posts (simulated payment, "Boosted" label)
+- [ ] Mentor recommendations by competition history
 - [ ] STACK 2026's guidebook summary disappears at 00.05 WIB on Dec 17, the day after its event;
   move its `event_date` first if the judges still need it
 
@@ -217,3 +219,5 @@ From PRD §24. Each one needs an owner before H1.
 - [ ] Platform fee (15%, 10% after 10 sessions; first proposed at 20%) and sample service prices
 - [ ] Semifinal fee and who pays
 - [ ] Team agreement on the three features added outside PRD v1.2 in PR #125
+- [ ] Close or relabel #52–#54 (moved to a later version by ADR 0010) and open issues for the
+  three new Final Day tasks

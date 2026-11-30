@@ -1,6 +1,6 @@
 # 7. Three tasks are left for Final Day
 
-Status: accepted (2026-11-19)
+Status: superseded by [ADR 0010](0010-final-day-chat-feed-and-mentor-recommendations.md) (2026-11-30). First accepted 2026-11-19.
 
 ## Context
 
