@@ -139,3 +139,44 @@ export async function loadGuidebookSummary(c: CompetitionDetail): Promise<Guideb
     guidebook_path: c.guidebookPath,
   });
 }
+
+export interface MySuggestion {
+  id: string;
+  slug: string;
+  name: string;
+  organizer: string;
+  status: "pending" | "approved" | "rejected";
+  reviewNote: string | null;
+  createdAt: string;
+}
+
+/** Competitions the signed-in student suggested, newest first. Empty when signed out. */
+export async function loadMySuggestions(): Promise<MySuggestion[]> {
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL) return [];
+
+  const supabase = await createClient();
+  const { data: profileId } = await supabase.rpc("current_profile_id");
+  if (!profileId) return [];
+
+  const { data, error } = await supabase
+    .from("competitions")
+    .select("id, slug, name, organizer, submission_status, review_note, created_at")
+    .eq("created_by", profileId)
+    .not("submission_status", "is", null)
+    .order("created_at", { ascending: false });
+  if (error) throw new Error(`suggestions: ${error.message}`);
+
+  return data.map((c) => ({
+    id: c.id,
+    slug: c.slug,
+    name: c.name,
+    organizer: c.organizer,
+    // "auto" is never written for competitions; treat anything else as approved.
+    status:
+      c.submission_status === "pending" || c.submission_status === "rejected"
+        ? c.submission_status
+        : "approved",
+    reviewNote: c.review_note,
+    createdAt: c.created_at,
+  }));
+}

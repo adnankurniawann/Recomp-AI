@@ -19,40 +19,43 @@ const teamSize = z
   .min(1, "Ukuran tim 1 sampai 10")
   .max(10, "Ukuran tim 1 sampai 10");
 
-export const competitionSchema = z
-  .object({
-    id: uuid.optional(),
-    slug: z
-      .string()
-      .trim()
-      .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Slug pakai huruf kecil, angka, dan tanda hubung")
-      .min(3, "Slug 3 sampai 60 karakter")
-      .max(60, "Slug 3 sampai 60 karakter"),
-    name: z
-      .string()
-      .trim()
-      .min(3, "Nama 3 sampai 120 karakter")
-      .max(120, "Nama 3 sampai 120 karakter"),
-    organizer: z
-      .string()
-      .trim()
-      .min(2, "Penyelenggara 2 sampai 120 karakter")
-      .max(120, "Penyelenggara 2 sampai 120 karakter"),
-    category: z.enum(COMP_CATEGORIES, "Pilih kategori"),
-    description: optionalText(2000, "Deskripsi maksimal 2.000 karakter"),
-    registrationDeadline: isoDate,
-    eventDate: isoDate,
-    teamMin: teamSize,
-    teamMax: teamSize,
-    officialUrl: optionalHttpsUrl,
-    isPublished: z.boolean(),
-    isFeatured: z.boolean(),
-    isSimulated: z.boolean(),
-  })
-  .refine((c) => c.teamMin <= c.teamMax, {
-    path: ["teamMax"],
-    message: "Maksimal anggota tidak boleh kurang dari minimal",
-  });
+export const competitionFields = z.object({
+  id: uuid.optional(),
+  slug: z
+    .string()
+    .trim()
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Slug pakai huruf kecil, angka, dan tanda hubung")
+    .min(3, "Slug 3 sampai 60 karakter")
+    .max(60, "Slug 3 sampai 60 karakter"),
+  name: z
+    .string()
+    .trim()
+    .min(3, "Nama 3 sampai 120 karakter")
+    .max(120, "Nama 3 sampai 120 karakter"),
+  organizer: z
+    .string()
+    .trim()
+    .min(2, "Penyelenggara 2 sampai 120 karakter")
+    .max(120, "Penyelenggara 2 sampai 120 karakter"),
+  category: z.enum(COMP_CATEGORIES, "Pilih kategori"),
+  description: optionalText(2000, "Deskripsi maksimal 2.000 karakter"),
+  registrationDeadline: isoDate,
+  eventDate: isoDate,
+  teamMin: teamSize,
+  teamMax: teamSize,
+  officialUrl: optionalHttpsUrl,
+  isPublished: z.boolean(),
+  isFeatured: z.boolean(),
+  isSimulated: z.boolean(),
+});
+
+export const teamSizeInOrder = (c: { teamMin: number; teamMax: number }) => c.teamMin <= c.teamMax;
+export const TEAM_SIZE_ORDER_ERROR = {
+  path: ["teamMax"],
+  message: "Maksimal anggota tidak boleh kurang dari minimal",
+};
+
+export const competitionSchema = competitionFields.refine(teamSizeInOrder, TEAM_SIZE_ORDER_ERROR);
 export type CompetitionInput = z.input<typeof competitionSchema>;
 
 const page = z.number().int().positive().nullable();
