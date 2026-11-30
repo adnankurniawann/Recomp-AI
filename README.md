@@ -55,7 +55,8 @@ Left on purpose, as the STACK handbook asks ([ADR 0007](docs/adr/0007-three-task
 
 Next.js 15 (App Router), React 19, TypeScript strict, Tailwind CSS v4, shadcn/ui, Lucide,
 React Hook Form and Zod, TanStack Query, Supabase (Postgres, Auth, Storage, RLS), Gemini through
-`@google/genai`, `unpdf`, Vitest, Playwright, pnpm. Supabase runs locally in Docker.
+`@google/genai`, `unpdf`, Vitest, Playwright, pnpm. Deployed on Vercel with a hosted Supabase
+project; locally, Supabase runs in Docker.
 Why: [ADR 0001](docs/adr/0001-nextjs-supabase-gemini-stack.md).
 
 ## Setup
