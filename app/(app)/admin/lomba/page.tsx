@@ -20,11 +20,13 @@ export default async function AdminCompetitionsPage() {
   const { data, error } = await supabase
     .from("competitions")
     .select(
-      "id, slug, name, category, registration_deadline, is_published, is_simulated, guidebook_path, competition_extractions(status, created_at)",
+      "id, slug, name, category, registration_deadline, is_published, is_simulated, guidebook_path, submission_status, competition_extractions(status, created_at)",
     )
     .order("created_at", { ascending: false });
   if (error) throw new Error(`admin competitions: ${error.message}`);
-  const list = data ?? [];
+  // Students' suggestions waiting for verification first; sort is stable, so newest stays first.
+  const pending = (c: { submission_status: string | null }) => c.submission_status === "pending";
+  const list = [...(data ?? [])].sort((a, b) => Number(pending(b)) - Number(pending(a)));
 
   return (
     <main className="mx-auto flex w-full max-w-5xl flex-col gap-6">
@@ -69,7 +71,15 @@ export default async function AdminCompetitionsPage() {
                           {c.name}
                         </Link>
                         {c.is_simulated && <SimulatedBadge />}
-                        {!c.is_published && <StatusBadge>Draf</StatusBadge>}
+                        {pending(c) ? (
+                          <StatusBadge tone="warning">Usulan, menunggu verifikasi</StatusBadge>
+                        ) : (
+                          !c.is_published && (
+                            <StatusBadge>
+                              {c.submission_status === "rejected" ? "Usulan ditolak" : "Draf"}
+                            </StatusBadge>
+                          )
+                        )}
                       </div>
                       <span className="font-mono text-xs text-ink-3">{c.slug}</span>
                     </td>
