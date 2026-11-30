@@ -182,6 +182,19 @@ waits and everyone helps fix P0.
 - [ ] Signed originality declaration: @malikarsya
 - [ ] Submit before 23.59 WIB on Nov 30: @malikarsya
 
+Added by the team, outside PRD v1.2 (PR #125), from Adnan:
+
+- [x] Students suggest a competition at `/lomba/usulkan`; it shows on `/lomba` only after an admin
+  verifies it in `/admin/lomba`
+- [x] Teammates rate each other 1–5 stars on `/tim/[id]` once the competition is over; the average
+  shows on `/u/[username]`
+- [x] Teammate ratings in the ranking: from 3 reviews on, ±10 points at most; neutral below 3; the
+  final score is capped at 0–100
+- [x] A daily job deletes the guidebook extractions of competitions whose event date has passed
+- [x] Migrations 0017–0021 applied to cloud Supabase
+- [ ] Proposal uses the weights in `matching_config`: coverage 0.40, level 0.20, availability 0.20,
+  experience 0.10, fit 0.10, teammate reputation ±0.10: @adnankurniawann
+
 ## M4 Final Day, Dec 16
 
 Don't start these before Final Day ([ADR 0007](docs/adr/0007-three-tasks-left-for-final-day.md)).
@@ -189,6 +202,8 @@ Don't start these before Final Day ([ADR 0007](docs/adr/0007-three-tasks-left-fo
 - [ ] #52 Apply to a team (F-INV-05)
 - [ ] #53 Suggest the next competition for a complete team
 - [ ] #54 Mentor ratings and reviews (F-MNT-06)
+- [ ] STACK 2026's guidebook summary disappears at 00.05 WIB on Dec 17, the day after its event;
+  move its `event_date` first if the judges still need it
 
 ## Open decisions
 
@@ -201,3 +216,4 @@ From PRD §24. Each one needs an owner before H1.
 - [ ] Real mentors who can give written permission
 - [ ] Platform fee (15%, first proposed at 20%) and sample service prices
 - [ ] Semifinal fee and who pays
+- [ ] Team agreement on the three features added outside PRD v1.2 in PR #125
