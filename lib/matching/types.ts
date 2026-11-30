@@ -33,6 +33,8 @@ export interface CandidateInput {
   goal: Goal;
   workTime: WorkTime;
   history: { category: CompetitionCategory; result: CompetitionResult }[];
+  /** Teammate ratings (1 to 5 stars) from past teams. Missing means none yet. */
+  reviews?: { count: number; sum: number };
   updatedAt: string; // ISO timestamp, tie-break only
 }
 
@@ -42,7 +44,7 @@ export interface TeamContext {
   workTime: WorkTime;
 }
 
-export type FactorKey = "coverage" | "level" | "availability" | "experience" | "fit";
+export type FactorKey = "coverage" | "level" | "availability" | "experience" | "fit" | "teamwork";
 
 export interface MatchingConfig {
   weights: Record<FactorKey, number>;
@@ -50,6 +52,7 @@ export interface MatchingConfig {
   optionalBonus: number; // 0.1
   experienceCap: number; // 3
   podiumBonus: number; // 0.2
+  reviewMinCount: number; // 3: fewer teammate reviews than this count as neutral
 }
 
 export type ReasonIcon =

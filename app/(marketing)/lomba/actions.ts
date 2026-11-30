@@ -2,9 +2,69 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { fail, failFromDb, ok, type ActionResult } from "@/lib/action-result";
+import { fail, failFromDb, failValidation, ok, type ActionResult } from "@/lib/action-result";
 import { createClient } from "@/lib/supabase/server";
 import { uuid } from "@/lib/validation/common";
+import {
+  suggestCompetitionSchema,
+  suggestionSlug,
+  type SuggestCompetitionInput,
+} from "@/lib/validation/suggestion";
+
+const MAX_PENDING_SUGGESTIONS = 5;
+
+/**
+ * A student suggests a competition we haven't listed. It stays hidden ("Menunggu verifikasi")
+ * until an admin publishes it from /admin/lomba. RLS (migration 0018) enforces the same limits.
+ */
+export async function suggestCompetition(
+  input: SuggestCompetitionInput,
+): Promise<ActionResult<{ id: string }>> {
+  const parsed = suggestCompetitionSchema.safeParse(input);
+  if (!parsed.success) return failValidation(parsed.error.issues);
+
+  const supabase = await createClient();
+  const { data: profileId } = await supabase.rpc("current_profile_id");
+  if (!profileId) return fail("AUTH_REQUIRED");
+
+  const { count, error: countError } = await supabase
+    .from("competitions")
+    .select("id", { count: "exact", head: true })
+    .eq("created_by", profileId)
+    .eq("submission_status", "pending");
+  if (countError) return failFromDb(countError);
+  if ((count ?? 0) >= MAX_PENDING_SUGGESTIONS) return fail("TOO_MANY_SUGGESTIONS");
+
+  const c = parsed.data;
+  const { data, error } = await supabase
+    .from("competitions")
+    .insert({
+      slug: suggestionSlug(c.name, crypto.randomUUID().slice(0, 6)),
+      name: c.name,
+      organizer: c.organizer,
+      category: c.category,
+      description: c.description,
+      registration_deadline: c.registrationDeadline,
+      event_date: c.eventDate,
+      team_min: c.teamMin,
+      team_max: c.teamMax,
+      official_url: c.officialUrl,
+      suggested_guidebook_url: c.guidebookUrl,
+      is_published: false,
+      submission_status: "pending",
+      created_by: profileId,
+    })
+    .select("id")
+    .single();
+  if (error || !data) {
+    console.error("[suggest competition]", error?.code, error?.message);
+    return error ? failFromDb(error) : fail("UNKNOWN");
+  }
+
+  revalidatePath("/lomba/usulkan");
+  revalidatePath("/admin/lomba", "layout");
+  return ok({ id: data.id });
+}
 
 /**
  * Mark or unmark a competition as "Tertarik" (F-CMP-03). Only interested students reach that

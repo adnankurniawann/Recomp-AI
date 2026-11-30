@@ -1,4 +1,4 @@
-import { FACTOR_KEYS, FACTOR_LABELS, factorPoints } from "@/lib/format/score";
+import { FACTOR_KEYS, FACTOR_LABELS, factorPoints, teamworkPoints } from "@/lib/format/score";
 import type { FactorKey } from "@/lib/matching/types";
 
 interface FactorBarsProps {
@@ -11,8 +11,11 @@ export function FactorBars({ factors, weights }: FactorBarsProps) {
   return (
     <ul className="flex flex-col gap-2">
       {FACTOR_KEYS.map((key) => {
-        const p = factorPoints(factors[key], weights[key]);
-        const percent = p.max > 0 ? (p.value / p.max) * 100 : 0;
+        // Old feedback rows and configs may lack teamwork; treat it as neutral.
+        const teamwork = key === "teamwork";
+        const f = factors[key] ?? 0.5;
+        const p = teamwork ? teamworkPoints(f, weights[key] ?? 0) : factorPoints(f, weights[key]);
+        const percent = teamwork ? f * 100 : p.max > 0 ? (p.value / p.max) * 100 : 0;
         return (
           <li key={key} className="grid grid-cols-[7.5rem_1fr_3.75rem] items-center gap-3 text-sm">
             <span className="text-ink-2">{FACTOR_LABELS[key]}</span>

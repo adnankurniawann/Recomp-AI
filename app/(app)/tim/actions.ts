@@ -16,8 +16,10 @@ import {
   assignMemberRoleSchema,
   createTeamSchema,
   saveRolesSchema,
+  teammateReviewSchema,
   type CreateTeamInput,
   type SaveRolesInput,
+  type TeammateReviewInput,
 } from "@/lib/validation/team";
 
 // Team actions (PRD §13.1, F-TEM-01). The rules live in the SQL functions (migration 0008);
@@ -316,4 +318,25 @@ export async function loadRecruitHint(
   if (data?.status !== "declined") return ok(null);
   const name = data.profiles?.full_name.trim().split(/\s+/)[0] || "Kandidat";
   return ok({ declinedName: name });
+}
+
+/** Rate a teammate after the competition, or change an earlier rating (`submit_teammate_review`). */
+export async function submitTeammateReview(
+  input: TeammateReviewInput,
+): Promise<ActionResult<Record<string, never>>> {
+  const parsed = teammateReviewSchema.safeParse(input);
+  if (!parsed.success) return failValidation(parsed.error.issues);
+
+  const supabase = await createClient();
+  const { teamId, revieweeId, rating, comment } = parsed.data;
+  const { error } = await supabase.rpc("submit_teammate_review", {
+    p_team: teamId,
+    p_reviewee: revieweeId,
+    p_rating: rating,
+    p_comment: comment ?? "",
+  });
+  if (error) return failFromDb(error);
+
+  revalidatePath(`/tim/${teamId}`);
+  return ok({});
 }

@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { z } from "zod";
 import { fail, failFromDb, failValidation, ok, type ActionResult } from "@/lib/action-result";
 import type { StoredExtraction } from "@/lib/ai/skill-map";
 import { createClient } from "@/lib/supabase/server";
@@ -103,6 +104,44 @@ export async function setGuidebook(
   }
   revalidatePath("/admin/lomba", "layout");
   revalidatePath("/lomba", "layout");
+  return ok({});
+}
+
+const reviewSuggestionSchema = z.object({
+  id: uuid,
+  approve: z.boolean(),
+  note: z.string().trim().max(300, "Catatan maksimal 300 karakter").optional(),
+});
+
+/**
+ * Verifies a student's competition suggestion: approving publishes it (the 0018 trigger marks it
+ * approved), rejecting keeps it hidden with an optional note the student sees.
+ */
+export async function reviewSuggestion(
+  input: z.input<typeof reviewSuggestionSchema>,
+): Promise<ActionResult<Record<string, never>>> {
+  const parsed = reviewSuggestionSchema.safeParse(input);
+  if (!parsed.success) return failValidation(parsed.error.issues);
+
+  const supabase = await createClient();
+  if (!(await adminProfile(supabase))) return fail("FORBIDDEN");
+
+  const { id, approve, note } = parsed.data;
+  const { data, error } = await supabase
+    .from("competitions")
+    .update(
+      approve
+        ? { is_published: true }
+        : { is_published: false, submission_status: "rejected", review_note: note || null },
+    )
+    .eq("id", id)
+    .eq("submission_status", "pending")
+    .select("id");
+  if (error) return failFromDb(error);
+  if (!data.length) return fail("NOT_FOUND", "Usulan ini sudah diproses.");
+
+  revalidatePath("/lomba", "layout");
+  revalidatePath("/admin/lomba", "layout");
   return ok({});
 }
 

@@ -1,12 +1,13 @@
 import type { FactorKey } from "@/lib/matching/types";
 
-/** The five factors in the order of PRD §7.3, with the labels of the score popover (§10.5). */
+/** The six factors in the order of PRD §7.3 plus teammate reviews, with the labels of the score popover (§10.5). */
 export const FACTOR_LABELS: Record<FactorKey, string> = {
   coverage: "Penutupan role",
   level: "Level skill",
   availability: "Ketersediaan",
   experience: "Pengalaman",
   fit: "Minat dan gaya",
+  teamwork: "Ulasan rekan tim",
 };
 
 export const FACTOR_KEYS = Object.keys(FACTOR_LABELS) as FactorKey[];
@@ -21,6 +22,14 @@ export function factorPoints(factor: number, weight: number) {
   const max = Math.round(weight * 1000) / 10;
   const value = Math.round(Math.min(Math.max(factor, 0), 1) * weight * 1000) / 10;
   return { value, max, text: `${points.format(value)}/${points.format(max)}` };
+}
+
+/** Teamwork is a shift, not a share: "+3/10", "−2,5/10", "0/10" (lib/matching/score.ts). */
+export function teamworkPoints(factor: number, weight: number) {
+  const max = Math.round(weight * 1000) / 10;
+  const value = Math.round(weight * (2 * factor - 1) * 1000) / 10;
+  const sign = value > 0 ? "+" : value < 0 ? "−" : "";
+  return { value, max, text: `${sign}${points.format(Math.abs(value))}/${points.format(max)}` };
 }
 
 export type ScoreTone = "success" | "primary" | "warning";

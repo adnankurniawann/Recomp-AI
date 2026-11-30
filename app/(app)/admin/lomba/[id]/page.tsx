@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CompetitionForm } from "@/components/admin/competition-form";
 import { GuidebookPanel } from "@/components/admin/guidebook-panel";
+import { SuggestionReview } from "@/components/admin/suggestion-review";
 import { SectionLabel } from "@/components/ui/section-label";
 import { createClient } from "@/lib/supabase/server";
 import { publicStorageUrl } from "@/lib/supabase/storage";
@@ -19,7 +20,9 @@ export default async function EditCompetitionPage({ params }: Props) {
   const supabase = await createClient();
   const { data: c } = await supabase
     .from("competitions")
-    .select("*, competition_extractions(id, status, created_at, error, data)")
+    .select(
+      "*, competition_extractions(id, status, created_at, error, data), author:profiles!competitions_created_by_fkey(full_name, username)",
+    )
     .eq("id", id)
     .maybeSingle();
   if (!c) notFound();
@@ -56,6 +59,15 @@ export default async function EditCompetitionPage({ params }: Props) {
           Lihat halaman lomba
         </Link>
       </header>
+      {c.submission_status === "pending" && (
+        <SuggestionReview
+          id={c.id}
+          authorName={c.author?.full_name ?? "Mahasiswa"}
+          authorUsername={c.author?.username ?? null}
+          officialUrl={c.official_url}
+          guidebookUrl={c.suggested_guidebook_url}
+        />
+      )}
       <GuidebookPanel
         competitionId={c.id}
         guidebook={

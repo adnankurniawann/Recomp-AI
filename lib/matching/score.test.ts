@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { dinda, FIGMA, skillNames, team, uiuxRole, USER_RESEARCH } from "./example";
-import { DEFAULT_MATCHING_CONFIG as cfg, rankCandidates, scoreCandidate } from "./score";
+import {
+  DEFAULT_MATCHING_CONFIG as cfg,
+  rankCandidates,
+  scoreCandidate,
+  teamworkFactor,
+} from "./score";
 import type { CandidateInput } from "./types";
 
 const score = (c: CandidateInput) => scoreCandidate(uiuxRole, c, team, cfg, skillNames);
@@ -33,7 +38,7 @@ describe("scoreCandidate (PRD §7.6)", () => {
   it("4. follows the weights in the config", () => {
     const onlyAvailability = {
       ...cfg,
-      weights: { coverage: 0, level: 0, availability: 1, experience: 0, fit: 0 },
+      weights: { coverage: 0, level: 0, availability: 1, experience: 0, fit: 0, teamwork: 0 },
     };
     expect(scoreCandidate(uiuxRole, dinda, team, onlyAvailability, skillNames)!.score).toBe(75);
     const onlyLevel = {
@@ -96,5 +101,29 @@ describe("scoreCandidate (PRD §7.6)", () => {
     expect(
       rankCandidates(uiuxRole, [none, dinda], team, cfg, skillNames).map((r) => r.profileId),
     ).toEqual(["dinda"]);
+  });
+});
+
+describe("teammate reviews", () => {
+  const reviewed = (count: number, sum: number) => score({ ...dinda, reviews: { count, sum } })!;
+
+  it("leaves a candidate without reviews at the score they had before", () => {
+    expect(teamworkFactor(undefined, cfg)).toBe(0.5);
+    expect(reviewed(0, 0).score).toBe(92);
+  });
+
+  it("stays neutral below 3 reviews, however good or bad", () => {
+    expect(teamworkFactor({ count: 2, sum: 10 }, cfg)).toBe(0.5);
+    expect(reviewed(2, 10).score).toBe(92);
+    expect(reviewed(2, 2).score).toBe(92);
+  });
+
+  it("uses (average − 1) / 4 from 3 reviews on, moving the score at most ±weight", () => {
+    expect(teamworkFactor({ count: 3, sum: 12 }, cfg)).toBe(0.75);
+    // 4 stars: 0.1 × (2 × 0.75 − 1) = +5 points on 92.2.
+    expect(reviewed(3, 12).score).toBe(97);
+    // 1 star: −10 points. 5 stars would be +10, but the score never passes 100.
+    expect(reviewed(3, 3).score).toBe(82);
+    expect(reviewed(3, 15).score).toBe(100);
   });
 });

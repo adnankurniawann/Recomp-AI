@@ -39,6 +39,7 @@ async function loadProfile(username: string) {
     ...p,
     preferredRoles: p.preferredRoles.filter((r) => r !== "other"),
     isOwn: false,
+    reviews: { count: 0, average: null, comments: [] },
     skills: p.skills.map(({ skillId, name, level, evidenceUrl }) => ({
       skillId,
       name,

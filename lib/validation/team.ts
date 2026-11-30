@@ -99,3 +99,12 @@ export type AssignMemberRoleInput = z.input<typeof assignMemberRoleSchema>;
 export function totalSlots(items: ReadonlyArray<{ slots: number }>): number {
   return items.reduce((sum, r) => sum + r.slots, 0);
 }
+
+// A teammate's rating after the competition (migration 0019).
+export const teammateReviewSchema = z.object({
+  teamId: uuid,
+  revieweeId: uuid,
+  rating: z.number().int().min(1, "Pilih 1 sampai 5 bintang").max(5, "Pilih 1 sampai 5 bintang"),
+  comment: z.string().trim().max(300, "Komentar maksimal 300 karakter").optional(),
+});
+export type TeammateReviewInput = z.input<typeof teammateReviewSchema>;

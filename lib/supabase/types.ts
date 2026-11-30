@@ -207,14 +207,14 @@ isOneToOne: false
                   ]
                 },"competitions": {
                   Row: {
-                    "category": Database["public"]['Enums']["comp_category_t"],"created_at": string,"created_by": string | null,"description": string | null,"eligibility": NonNullable<Json>,"event_date": string | null,"guidebook_path": string | null,"id": string,"is_featured": boolean,"is_published": boolean,"is_simulated": boolean,"name": string,"official_url": string | null,"organizer": string,"poster_path": string | null,"registration_deadline": string | null,"slug": string,"team_max": number,"team_min": number
+                    "category": Database["public"]['Enums']["comp_category_t"],"created_at": string,"created_by": string | null,"description": string | null,"eligibility": NonNullable<Json>,"event_date": string | null,"guidebook_path": string | null,"id": string,"is_featured": boolean,"is_published": boolean,"is_simulated": boolean,"name": string,"official_url": string | null,"organizer": string,"poster_path": string | null,"registration_deadline": string | null,"review_note": string | null,"slug": string,"submission_status": Database["public"]['Enums']["approval_t"] | null,"suggested_guidebook_url": string | null,"team_max": number,"team_min": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "category": Database["public"]['Enums']["comp_category_t"],"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"eligibility"?: NonNullable<Json>,"event_date"?: string | null,"guidebook_path"?: string | null,"id"?: string,"is_featured"?: boolean,"is_published"?: boolean,"is_simulated"?: boolean,"name": string,"official_url"?: string | null,"organizer": string,"poster_path"?: string | null,"registration_deadline"?: string | null,"slug": string,"team_max"?: number,"team_min"?: number
+                    "category": Database["public"]['Enums']["comp_category_t"],"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"eligibility"?: NonNullable<Json>,"event_date"?: string | null,"guidebook_path"?: string | null,"id"?: string,"is_featured"?: boolean,"is_published"?: boolean,"is_simulated"?: boolean,"name": string,"official_url"?: string | null,"organizer": string,"poster_path"?: string | null,"registration_deadline"?: string | null,"review_note"?: string | null,"slug": string,"submission_status"?: Database["public"]['Enums']["approval_t"] | null,"suggested_guidebook_url"?: string | null,"team_max"?: number,"team_min"?: number
                   }
                   Update: {
-                    "category"?: Database["public"]['Enums']["comp_category_t"],"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"eligibility"?: NonNullable<Json>,"event_date"?: string | null,"guidebook_path"?: string | null,"id"?: string,"is_featured"?: boolean,"is_published"?: boolean,"is_simulated"?: boolean,"name"?: string,"official_url"?: string | null,"organizer"?: string,"poster_path"?: string | null,"registration_deadline"?: string | null,"slug"?: string,"team_max"?: number,"team_min"?: number
+                    "category"?: Database["public"]['Enums']["comp_category_t"],"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"eligibility"?: NonNullable<Json>,"event_date"?: string | null,"guidebook_path"?: string | null,"id"?: string,"is_featured"?: boolean,"is_published"?: boolean,"is_simulated"?: boolean,"name"?: string,"official_url"?: string | null,"organizer"?: string,"poster_path"?: string | null,"registration_deadline"?: string | null,"review_note"?: string | null,"slug"?: string,"submission_status"?: Database["public"]['Enums']["approval_t"] | null,"suggested_guidebook_url"?: string | null,"team_max"?: number,"team_min"?: number
                   }
                   Relationships: [
                     {
@@ -377,14 +377,14 @@ isOneToOne: false
                   ]
                 },"matching_config": {
                   Row: {
-                    "active": boolean,"created_at": string,"experience_cap": number,"id": number,"no_evidence_factor": number,"optional_bonus": number,"podium_bonus": number,"weights": NonNullable<Json>
+                    "active": boolean,"created_at": string,"experience_cap": number,"id": number,"no_evidence_factor": number,"optional_bonus": number,"podium_bonus": number,"review_min_count": number,"weights": NonNullable<Json>
                   }
                   ComputedFields: never
                   Insert: {
-                    "active"?: boolean,"created_at"?: string,"experience_cap"?: number,"id"?: number,"no_evidence_factor"?: number,"optional_bonus"?: number,"podium_bonus"?: number,"weights"?: NonNullable<Json>
+                    "active"?: boolean,"created_at"?: string,"experience_cap"?: number,"id"?: number,"no_evidence_factor"?: number,"optional_bonus"?: number,"podium_bonus"?: number,"review_min_count"?: number,"weights"?: NonNullable<Json>
                   }
                   Update: {
-                    "active"?: boolean,"created_at"?: string,"experience_cap"?: number,"id"?: number,"no_evidence_factor"?: number,"optional_bonus"?: number,"podium_bonus"?: number,"weights"?: NonNullable<Json>
+                    "active"?: boolean,"created_at"?: string,"experience_cap"?: number,"id"?: number,"no_evidence_factor"?: number,"optional_bonus"?: number,"podium_bonus"?: number,"review_min_count"?: number,"weights"?: NonNullable<Json>
                   }
                   Relationships: [
                     
@@ -727,6 +727,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"teammate_reviews": {
+                  Row: {
+                    "comment": string | null,"created_at": string,"rating": number,"reviewee_id": string,"reviewer_id": string,"team_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "comment"?: string | null,"created_at"?: string,"rating": number,"reviewee_id": string,"reviewer_id": string,"team_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "comment"?: string | null,"created_at"?: string,"rating"?: number,"reviewee_id"?: string,"reviewer_id"?: string,"team_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "teammate_reviews_reviewee_id_fkey"
+      columns: ["reviewee_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "teammate_reviews_reviewer_id_fkey"
+      columns: ["reviewer_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "teammate_reviews_team_id_fkey"
+      columns: ["team_id"]
+isOneToOne: false
+      referencedRelation: "teams"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"teams": {
                   Row: {
                     "competition_id": string,"created_at": string,"extraction_id": string | null,"goal": Database["public"]['Enums']["goal_t"],"id": string,"leader_id": string,"name": string,"status": Database["public"]['Enums']["team_status_t"],"updated_at": string,"work_time": Database["public"]['Enums']["work_time_t"]
@@ -844,6 +876,9 @@ isOneToOne: false
 "mark_notifications_read":
 { Args: { "p_ids": (string)[] }; Returns: number
                            },
+"purge_finished_guidebook_extractions":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
 "ranking_candidates":
 { Args: { "p_team_role": string }; Returns: Json
                            },
@@ -885,6 +920,9 @@ isOneToOne: false
                            },
 "submit_recommendation_feedback":
 { Args: { "p_candidate": string,"p_factors": Json,"p_feedback": Database["public"]['Enums']["feedback_t"],"p_score": number,"p_team_role": string }; Returns: undefined
+                           },
+"submit_teammate_review":
+{ Args: { "p_comment": string,"p_rating": number,"p_reviewee": string,"p_team": string }; Returns: undefined
                            },
 "trial_metrics":
 { Args: Record<PropertyKey, never>; Returns: Json

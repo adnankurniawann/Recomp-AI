@@ -1,4 +1,4 @@
-import { SearchX } from "lucide-react";
+import { Plus, SearchX } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -31,11 +31,18 @@ export default async function CompetitionsPage({
 
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-8 sm:px-6 sm:py-12">
-      <header className="flex flex-col gap-1">
-        <SectionLabel>Lomba</SectionLabel>
-        <h1 className="text-2xl font-semibold text-ink-strong">
-          Temukan lomba dan tandai yang ingin kamu ikuti
-        </h1>
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex flex-col gap-1">
+          <SectionLabel>Lomba</SectionLabel>
+          <h1 className="text-2xl font-semibold text-ink-strong">
+            Temukan lomba dan tandai yang ingin kamu ikuti
+          </h1>
+        </div>
+        {/* Signed-out visitors land on sign-in first, then come back to the form. */}
+        <Link href="/lomba/usulkan" className={buttonClasses("secondary", "md", "self-start")}>
+          <Plus aria-hidden size={16} strokeWidth={1.75} />
+          Usulkan lomba
+        </Link>
       </header>
 
       {/* useSearchParams needs a Suspense boundary on a dynamic page. */}
