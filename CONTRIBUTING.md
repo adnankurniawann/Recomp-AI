@@ -98,4 +98,4 @@ Work is split by whole features, not by layer, so nobody waits on one person
 ## Final Day
 
 Issues labelled `final-day` stay untouched until Final Day
-([ADR 0007](docs/adr/0007-three-tasks-left-for-final-day.md)).
+([ADR 0010](docs/adr/0010-final-day-chat-feed-and-mentor-recommendations.md)).

@@ -312,7 +312,7 @@ Tombol di pengaturan. Menghapus profil, kontak, skill, riwayat, portofolio, mina
 - Tombol utama: "Buat tim" (kalau belum punya tim di lomba ini) atau "Buka tim saya".
 - Tombol sekunder: "Tertarik" atau "Batal tertarik".
 - Tab "Ringkasan guidebook": ringkasan, kriteria penilaian (nama, bobot, halaman), deadline penting, role usulan dengan label sumber. Ditampilkan hanya kalau status ekstraksi `draft` atau `reviewed`. Kalau `draft`, tampil catatan "Ringkasan dibuat AI dan belum diperiksa admin".
-- Tab "Tim yang sedang mencari": daftar tim `forming` untuk lomba ini dengan role kosongnya, plus tombol "Lamar". **Disisakan untuk Final Day** bersama F-INV-05.
+- Tab "Tim yang sedang mencari": daftar tim `forming` untuk lomba ini dengan role kosongnya, plus tombol "Lamar". **Disisakan untuk versi berikutnya** bersama F-INV-05.
 
 **F-CMP-03 Tertarik (P0)**
 - Diberikan pengguna login, Ketika menekan "Tertarik", Maka baris `competition_interests` dibuat dan jumlah peminat bertambah tanpa reload.
@@ -429,7 +429,7 @@ Kandidat yang tidak lolos filter di bagian 7.1 tidak boleh muncul. Ditutup denga
 **F-INV-04 Buka kontak (P0)**
 - Diberikan undangan diterima, Maka di dashboard tim setiap anggota melihat WhatsApp (tombol "Chat di WhatsApp" dengan tautan `https://wa.me/62...`) dan email anggota lain.
 
-**F-INV-05 Melamar ke tim (disisakan untuk Final Day)**
+**F-INV-05 Melamar ke tim (disisakan untuk versi berikutnya)**
 - Dari tab "Tim yang sedang mencari" di detail lomba, pengguna bisa melamar untuk role kosong. Undangan dibuat dengan `direction = 'apply'`, dan ketua menerima atau menolak.
 
 **F-INV-06 Batalkan dan kedaluwarsa (P1)**
@@ -524,7 +524,7 @@ Daftar booking tim dengan total, potongan platform, bagian mentor, status.
 **F-MNT-05 Verifikasi mentor (P2)**
 Admin mengubah `verified`. Mentor asli hanya tampil setelah diverifikasi.
 
-**F-MNT-06 Rating dan ulasan mentor (disisakan untuk Final Day)**
+**F-MNT-06 Rating dan ulasan mentor (disisakan untuk versi berikutnya)**
 Setelah booking berstatus `done`, anggota tim bisa memberi rating 1 sampai 5 dan ulasan singkat. Rata-rata rating tampil di kartu dan detail mentor.
 
 **Aturan data mentor**: mentor asli hanya boleh dipakai dengan izin tertulis, termasuk fotonya. Tanpa izin, pakai profil fiktif berlabel [SIMULASI] dan avatar inisial.
@@ -2104,7 +2104,7 @@ type ActionResult<T> = { ok: true; data: T } | { ok: false; error: { code: strin
 | `saveRoles(teamId, roles)` | `RoleInput[]` | `{ roles }` | `NOT_LEADER`, `SLOTS_EXCEED_MAX` |
 | `assignMemberRole(teamId, profileId, roleId)` | uuid | `{}` | `ROLE_FULL` |
 | `sendInvite(input)` | `{ teamRoleId, candidateId, message, aiDrafted?, agentActionId? }` | `{ inviteId }` | `NOT_LEADER`, `ALREADY_PENDING`, `ROLE_FULL`, `CANDIDATE_HAS_TEAM` |
-| `applyToTeam(input)` (Final Day) | `{ teamRoleId, message }` | `{ inviteId }` | `ALREADY_PENDING`, `HAS_TEAM` |
+| `applyToTeam(input)` (versi berikutnya) | `{ teamRoleId, message }` | `{ inviteId }` | `ALREADY_PENDING`, `HAS_TEAM` |
 | `respondInvite(inviteId, action)` | `"accept" \| "decline"` | `{ teamId }` | `NOT_PENDING`, `ROLE_FULL`, `HAS_TEAM`, `FORBIDDEN` |
 | `cancelInvite(inviteId)` | uuid | `{}` | `NOT_PENDING` |
 | `submitFeedback(teamRoleId, candidateId, feedback)` | `"fit" \| "not_fit"` | `{}` | `NOT_MEMBER` |
@@ -2442,11 +2442,13 @@ Handbook menyebut tanggal bisa berubah. Pantau @gdgocitb.
 
 ### 20.4 Tugas yang disisakan untuk Final Day
 
-Handbook melarang mulai dari repo kosong di Final Day dan meminta tim menyisakan 2 sampai 3 pekerjaan yang berarti. Fitur berikut **sengaja tidak dikerjakan** sebelum Final Day:
+Handbook melarang mulai dari repo kosong di Final Day dan meminta tim menyisakan 2 sampai 3 pekerjaan yang berarti. Fitur berikut **sengaja tidak dikerjakan** sebelum Final Day (sama dengan bagian 5.4 proposal semifinal, ADR 0010):
 
-1. **Melamar ke tim** (F-INV-05): tab "Tim yang sedang mencari" di detail lomba dan alur `apply`.
-2. **Rekomendasi lomba berikutnya** untuk tim yang sudah lengkap, berdasarkan kombinasi skill anggota.
-3. **Rating dan ulasan mentor** setelah sesi selesai (F-MNT-06).
+1. **Chat dalam aplikasi dan laporan pengguna**: kandidat dan ketua bisa saling kirim pesan sebelum undangan, mentor punya kotak pesan sebelum booking, dan pengguna bisa melaporkan ulasan, percakapan, profil, atau lomba usulan ke antrean di halaman admin. Ulasan yang dilaporkan tidak dihitung di skor sampai admin memeriksanya.
+2. **Feed beranda dengan postingan boost**: mahasiswa membagikan hasil lomba dan proyek, tim yang sedang dibentuk memasang role kosong, dan postingan bisa di-boost (pembayaran simulasi, label "Boosted").
+3. **Rekomendasi mentor dari riwayat lomba**: mentor ditautkan ke lomba yang pernah dimenangkan atau diikuti, lalu halaman tim merekomendasikan mentor itu dengan hasil lombanya sebagai alasan.
+
+Tugas yang sebelumnya disisakan (melamar ke tim F-INV-05, rekomendasi lomba berikutnya, rating mentor F-MNT-06) pindah ke versi berikutnya.
 
 Kalau ternyata lolos Top 10 dan ada masalah besar dari uji coba, salah satu tugas bisa diganti dengan perbaikan masalah itu. Catat ketiganya di README bagian "Planned for Final Day".
 
@@ -2615,9 +2617,9 @@ Semua baris sudah dibuat sebagai GitHub issue (kolom Issue). Nomor issue = nomor
 | 48 | #49 | - | Responsif dan state kosong, loading, error | Alek (semua untuk halamannya sendiri) | M2 | P0 | L |
 | 49 | #50 | - | README dan AI Disclosure | Alek + Malik (dari Adnan) | M2 | P0 | S |
 | 50 | #51 | - | Evaluasi akurasi guidebook | Malik (dari Adnan) | M3 | P0 | M |
-| 51 | #52 | F-INV-05 | Melamar ke tim | Dibagi saat Final Day | M4 | `final-day` | - |
-| 52 | #53 | - | Rekomendasi lomba berikutnya untuk tim lengkap | Dibagi saat Final Day | M4 | `final-day` | - |
-| 53 | #54 | F-MNT-06 | Rating dan ulasan mentor | Dibagi saat Final Day | M4 | `final-day` | - |
+| 51 | #52 | F-INV-05 | Melamar ke tim | Versi berikutnya (ADR 0010) | - | - | - |
+| 52 | #53 | - | Rekomendasi lomba berikutnya untuk tim lengkap | Versi berikutnya (ADR 0010) | - | - | - |
+| 53 | #54 | F-MNT-06 | Rating dan ulasan mentor | Versi berikutnya (ADR 0010) | - | - | - |
 
 Beban per orang (S = 1, M = 2, L = 3, issue bersama dihitung penuh untuk keduanya): Malik 27, Dhanes 27, Alek 28, Adnan 29 poin (Adnan berbagi tiga issue dengan Alek, jadi angka aslinya lebih rendah). Setelah tukar tugas 23 Nov (20.2), sisa poin: Malik 15, Adnan 17. Malik juga ketua tim, jadi bebannya di luar kode lebih besar; video dipegang Malik dan Dhanes, proposal Alek dan Adnan.
 

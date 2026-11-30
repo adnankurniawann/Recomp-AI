@@ -130,8 +130,8 @@ A leader asking a candidate to fill a role (`direction = 'invite'`). Status `pen
 `declined`, `cancelled` or `expired`. Table: `invites`. UI: undangan.
 
 **Application**:
-A student asking a team to fill a role (`direction = 'apply'`). Same table as invites. Left for
-Final Day. UI: lamaran, "Lamar".
+A student asking a team to fill a role (`direction = 'apply'`). Same table as invites. Planned for
+a later version (ADR 0010). UI: lamaran, "Lamar".
 _Avoid_: request, join request
 
 **Draft**:

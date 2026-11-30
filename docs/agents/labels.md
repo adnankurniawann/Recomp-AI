@@ -9,5 +9,5 @@ From PRD §21.3. Every issue gets one priority, one area and one type.
 | `P2` | grey | Extra |
 | `area:fnd`, `area:prf`, `area:cmp`, `area:gba`, `area:tem`, `area:rnk`, `area:inv`, `area:rcr`, `area:lrn`, `area:mnt`, `area:ntf`, `area:adm`, `area:qa` | light blue | The epic, matching the feature ID (`F-RNK-01` is `area:rnk`) |
 | `type:feature`, `type:bug`, `type:chore`, `type:docs` | purple | Kind of work |
-| `final-day` | green | Left on purpose for Final Day; don't start before it (ADR 0007) |
+| `final-day` | green | Left on purpose for Final Day; don't start before it (ADR 0010) |
 | `blocked` | black | Waiting on something outside the issue; say what in a comment |

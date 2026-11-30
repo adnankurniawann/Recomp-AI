@@ -46,11 +46,14 @@ Teams then prepare through short courses and paid mentor sessions (simulated).
 
 ### Planned for Final Day
 
-Left on purpose, as the STACK handbook asks ([ADR 0007](docs/adr/0007-three-tasks-left-for-final-day.md)):
+Left on purpose, as the STACK handbook asks, and the same three areas as section 5.4 of the
+semifinal proposal ([ADR 0010](docs/adr/0010-final-day-chat-feed-and-mentor-recommendations.md)):
 
-1. Applying to a team that is still looking (F-INV-05)
-2. Suggesting the next competition for a complete team
-3. Mentor ratings and reviews (F-MNT-06)
+1. In-app chat between a candidate and a leader before an invitation, a mentor inbox, and user
+   reports with an admin queue
+2. A home feed where students share results and teams post open roles, with simulated boosted
+   posts labelled "Boosted"
+3. Mentor recommendations from the competitions a mentor won or joined
 
 ## Tech stack
 
