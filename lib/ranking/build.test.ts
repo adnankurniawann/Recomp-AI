@@ -20,6 +20,7 @@ const dinda: Cand = {
   goal: "win",
   work_time: "night",
   updated_at: "2026-11-01T00:00:00Z",
+  reviews: { count: 0, sum: 0 },
   skills: [
     { skill_id: FIGMA, level: 3, has_evidence: true },
     { skill_id: USER_RESEARCH, level: 2, has_evidence: false },

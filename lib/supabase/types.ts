@@ -377,14 +377,14 @@ isOneToOne: false
                   ]
                 },"matching_config": {
                   Row: {
-                    "active": boolean,"created_at": string,"experience_cap": number,"id": number,"no_evidence_factor": number,"optional_bonus": number,"podium_bonus": number,"weights": NonNullable<Json>
+                    "active": boolean,"created_at": string,"experience_cap": number,"id": number,"no_evidence_factor": number,"optional_bonus": number,"podium_bonus": number,"review_prior": number,"review_prior_count": number,"weights": NonNullable<Json>
                   }
                   ComputedFields: never
                   Insert: {
-                    "active"?: boolean,"created_at"?: string,"experience_cap"?: number,"id"?: number,"no_evidence_factor"?: number,"optional_bonus"?: number,"podium_bonus"?: number,"weights"?: NonNullable<Json>
+                    "active"?: boolean,"created_at"?: string,"experience_cap"?: number,"id"?: number,"no_evidence_factor"?: number,"optional_bonus"?: number,"podium_bonus"?: number,"review_prior"?: number,"review_prior_count"?: number,"weights"?: NonNullable<Json>
                   }
                   Update: {
-                    "active"?: boolean,"created_at"?: string,"experience_cap"?: number,"id"?: number,"no_evidence_factor"?: number,"optional_bonus"?: number,"podium_bonus"?: number,"weights"?: NonNullable<Json>
+                    "active"?: boolean,"created_at"?: string,"experience_cap"?: number,"id"?: number,"no_evidence_factor"?: number,"optional_bonus"?: number,"podium_bonus"?: number,"review_prior"?: number,"review_prior_count"?: number,"weights"?: NonNullable<Json>
                   }
                   Relationships: [
                     

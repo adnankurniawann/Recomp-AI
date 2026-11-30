@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { dinda, FIGMA, skillNames, team, uiuxRole, USER_RESEARCH } from "./example";
-import { DEFAULT_MATCHING_CONFIG as cfg, rankCandidates, scoreCandidate } from "./score";
+import {
+  DEFAULT_MATCHING_CONFIG as cfg,
+  rankCandidates,
+  scoreCandidate,
+  teamworkFactor,
+} from "./score";
 import type { CandidateInput } from "./types";
 
 const score = (c: CandidateInput) => scoreCandidate(uiuxRole, c, team, cfg, skillNames);
@@ -33,7 +38,7 @@ describe("scoreCandidate (PRD §7.6)", () => {
   it("4. follows the weights in the config", () => {
     const onlyAvailability = {
       ...cfg,
-      weights: { coverage: 0, level: 0, availability: 1, experience: 0, fit: 0 },
+      weights: { coverage: 0, level: 0, availability: 1, experience: 0, fit: 0, teamwork: 0 },
     };
     expect(scoreCandidate(uiuxRole, dinda, team, onlyAvailability, skillNames)!.score).toBe(75);
     const onlyLevel = {
@@ -96,5 +101,27 @@ describe("scoreCandidate (PRD §7.6)", () => {
     expect(
       rankCandidates(uiuxRole, [none, dinda], team, cfg, skillNames).map((r) => r.profileId),
     ).toEqual(["dinda"]);
+  });
+});
+
+describe("teammate reviews", () => {
+  const reviewed = (count: number, sum: number) => score({ ...dinda, reviews: { count, sum } })!;
+
+  it("leaves a candidate without reviews at the score they had before", () => {
+    expect(teamworkFactor(undefined, cfg)).toBe(0.5);
+    expect(reviewed(0, 0).score).toBe(92);
+  });
+
+  it("adds points for good ratings and takes them for bad ones, at most ±weight", () => {
+    expect(reviewed(4, 20).score).toBeGreaterThan(92);
+    expect(reviewed(4, 4).score).toBeLessThan(92);
+    // 1000 five-star reviews approach +10 points, but the score never passes 100.
+    expect(reviewed(1000, 5000).score).toBe(100);
+    expect(reviewed(1000, 1000).score).toBe(82);
+  });
+
+  it("moves little on a single review", () => {
+    // One 5-star review: (5 + 3·2) / 3 = 3.67 stars, +3.3 points on 92.2.
+    expect(reviewed(1, 5).score).toBe(96);
   });
 });

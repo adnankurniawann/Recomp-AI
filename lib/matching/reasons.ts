@@ -1,5 +1,6 @@
 // One-line reasons from code templates, never an LLM (PRD §7.4, ADR 0002).
 import { COMPETITION_CATEGORY_LABELS, LEVEL_LABELS } from "../constants";
+import { teamworkShift } from "./score";
 import type {
   CandidateInput,
   FactorKey,
@@ -101,7 +102,16 @@ export function buildReasons({
     add("fit", "goal_worktime", "Tujuan dan jam kerja sama dengan tim", "people");
   }
 
+  const reviews = cand.reviews;
+  if (reviews && reviews.count > 0) {
+    const avg = (reviews.sum / reviews.count).toLocaleString("id-ID", { maximumFractionDigits: 1 });
+    add("teamwork", "teamwork", `Rating rekan tim ${avg}/5 dari ${reviews.count} ulasan`, "star");
+  }
+
   // Strongest factor first: its weighted share of the score. Array.sort is stable, so ties keep template order.
-  const strength = (f: FactorKey) => cfg.weights[f] * factors[f];
+  const strength = (f: FactorKey) =>
+    f === "teamwork"
+      ? teamworkShift(factors.teamwork, cfg.weights.teamwork)
+      : cfg.weights[f] * factors[f];
   return out.sort((a, b) => strength(b.factor) - strength(a.factor)).map((x) => x.reason);
 }

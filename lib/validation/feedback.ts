@@ -17,6 +17,7 @@ export const submitFeedbackSchema = z.object({
     availability: factor,
     experience: factor,
     fit: factor,
+    teamwork: factor.optional(),
   }),
 });
 export type SubmitFeedbackInput = z.input<typeof submitFeedbackSchema>;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FACTOR_KEYS, factorPoints, scoreTone } from "./score";
+import { FACTOR_KEYS, factorPoints, scoreTone, teamworkPoints } from "./score";
 
 describe("factorPoints", () => {
   it("shows a full factor as its whole weight", () => {
@@ -28,6 +28,19 @@ describe("scoreTone", () => {
   ] as const)("%i is %s", (score, tone) => expect(scoreTone(score)).toBe(tone));
 });
 
-it("lists the five factors in PRD order", () => {
-  expect(FACTOR_KEYS).toEqual(["coverage", "level", "availability", "experience", "fit"]);
+it("lists the five factors in PRD order, then teammate reviews", () => {
+  expect(FACTOR_KEYS).toEqual([
+    "coverage",
+    "level",
+    "availability",
+    "experience",
+    "fit",
+    "teamwork",
+  ]);
+});
+
+it("shows teamwork as a signed shift", () => {
+  expect(teamworkPoints(0.5, 0.1).text).toBe("0/10");
+  expect(teamworkPoints(1, 0.1).text).toBe("+10/10");
+  expect(teamworkPoints(0.375, 0.1).text).toBe("−2,5/10");
 });
