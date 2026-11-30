@@ -10,18 +10,22 @@ AI) and the reasons behind it. The leader invites; contacts open only after both
 Teams then prepare through short courses and paid mentor sessions (simulated).
 
 > **Status: semifinal build.** The core flow runs end to end on `main` with seed data
-> (`tests/e2e/core-flow.spec.ts`). Recomp AI runs on a local setup, not a public deployment: the
-> STACK handbook accepts "a reachable deployment or reliable local setup", and [Setup](#setup)
-> below is ours. "Done" means it works on that setup. The specification is
-> [docs/PRD.md](docs/PRD.md) and the work plan is [TODO.md](TODO.md).
+> (`tests/e2e/core-flow.spec.ts`). Recomp AI has a public demo on Vercel and also runs locally
+> with the [Setup](#setup) steps. The STACK handbook accepts "a reachable deployment or reliable
+> local setup", and we have both. "Done" means it works on both the live demo and the local setup.
+> The specification is [docs/PRD.md](docs/PRD.md) and the work plan is [TODO.md](TODO.md).
 
 ## Demo
 
-- Live: no public deployment. Run it locally with [Setup](#setup), about 10 minutes the first time
-- Demo accounts: sign up with any email and password on `/masuk`. Local Supabase skips email
-  confirmation, so the account works at once. To open `/admin`, see
-  [Make yourself an admin](#make-yourself-an-admin)
-- Simulated data: profiles, mentors and payments marked "Simulasi" are fictional
+- Live: https://recomp-ai-b6d1.vercel.app (uses a hosted Supabase project). To run it on your own
+  machine, see [Setup](#setup), about 10 minutes the first time
+- Demo accounts: on the live demo, sign in with Google or with email and password on `/masuk`.
+  Locally, sign up with email and password; local Supabase skips email confirmation, so the
+  account works at once. To open `/admin`, see [Make yourself an admin](#make-yourself-an-admin)
+  <!-- TODO(Malik): say whether the hosted Supabase project requires email confirmation for email
+  sign-ups. supabase/config.toml (enable_confirmations = false) covers only local Supabase. -->
+- Simulated data: profiles, mentors and payments marked "Simulasi" are fictional, on both the live
+  demo and the local setup
 
 ## Features
 
@@ -55,6 +59,9 @@ React Hook Form and Zod, TanStack Query, Supabase (Postgres, Auth, Storage, RLS)
 Why: [ADR 0001](docs/adr/0001-nextjs-supabase-gemini-stack.md).
 
 ## Setup
+
+These steps run the app on your own machine as an alternative to the live demo, using a local
+Supabase in Docker that is separate from the hosted project.
 
 ### What you need
 
@@ -160,8 +167,8 @@ Every member adds a row or a line here when an AI tool materially helps with the
 
 ## Known limitations
 
-- No public deployment: the app runs only on the local setup. Google sign-in needs your own Google
-  OAuth client, so locally use email and password.
+- Google sign-in works on the live demo. Locally it needs your own Google OAuth client, so use
+  email and password.
 - Light theme only, Indonesian UI only, one campus in the first version.
 - Payments and mentors are simulated. Mentor photos, schedule slots and contacts come only from the
   seed; the admin form edits the rest.
