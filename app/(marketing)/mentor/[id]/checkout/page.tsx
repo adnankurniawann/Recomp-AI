@@ -9,6 +9,7 @@ import { SectionLabel } from "@/components/ui/section-label";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { formatRupiah } from "@/lib/format/currency";
 import { formatSlot } from "@/lib/format/date";
+import { ACTIVE_MENTOR_FEE_PERCENT, feePercent } from "@/lib/format/platform-fee";
 import { BOOKING_STATUS } from "@/lib/mentors/booking";
 import { createClient } from "@/lib/supabase/server";
 
@@ -46,9 +47,16 @@ export default async function CheckoutPage({ params, searchParams }: Props) {
   if (!b || b.mentor_id !== id || !b.team) notFound();
 
   const status = BOOKING_STATUS[b.status];
+  // The rate this booking was stored with (15%, or 10% for an active mentor), not today's rate.
+  const percent = feePercent(b.price, b.platform_fee);
   const rows = [
     { label: "Harga layanan", value: b.price },
-    { label: "Biaya platform Recomp AI (15%)", value: b.platform_fee, note: "dari harga" },
+    {
+      label:
+        percent === null ? "Biaya platform Recomp AI" : `Biaya platform Recomp AI (${percent}%)`,
+      value: b.platform_fee,
+      note: "dari harga",
+    },
     { label: "Diterima mentor", value: b.mentor_share },
   ];
 
@@ -101,6 +109,12 @@ export default async function CheckoutPage({ params, searchParams }: Props) {
             <dd className="font-mono text-ink-strong tabular-nums">{formatRupiah(b.price)}</dd>
           </div>
         </dl>
+
+        {percent === ACTIVE_MENTOR_FEE_PERCENT && (
+          <StatusBadge tone="success" className="self-start">
+            Mentor aktif: potongan platform {ACTIVE_MENTOR_FEE_PERCENT}%
+          </StatusBadge>
+        )}
 
         {b.status === "pending_payment" ? (
           <PayButton bookingId={b.id} teamId={b.team.id} />

@@ -876,6 +876,12 @@ isOneToOne: false
 "mark_notifications_read":
 { Args: { "p_ids": (string)[] }; Returns: number
                            },
+"mentor_fee_rate":
+{ Args: { "p_mentor": string }; Returns: number
+                           },
+"mentor_fee_threshold":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
 "purge_finished_guidebook_extractions":
 { Args: Record<PropertyKey, never>; Returns: number
                            },

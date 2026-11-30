@@ -514,7 +514,7 @@ Lihat wireframe di bagian 10.8.
 
 **F-MNT-03 Booking dan pembayaran simulasi (P1)**
 1. Pilih tim (harus ketua atau anggota tim), layanan, dan jadwal.
-2. Halaman checkout simulasi: rincian layanan, total, potongan platform 15%, bagian mentor, banner kuning "Ini pembayaran simulasi. Tidak ada uang yang ditarik". Menurunkan potongan ke 10% untuk mentor yang sudah menyelesaikan lebih banyak sesi adalah rencana ke depan, bukan bagian versi 1.
+2. Halaman checkout simulasi: rincian layanan, total, potongan platform, bagian mentor, banner kuning "Ini pembayaran simulasi. Tidak ada uang yang ditarik". Potongan platform 15%, turun jadi 10% untuk mentor yang sudah punya minimal 10 sesi (booking berstatus `paid` atau `done`). Persentase ditentukan saat booking dibuat dan disimpan di booking itu; checkout menampilkan persentase dari angka yang tersimpan, plus catatan "Mentor aktif: potongan platform 10%" kalau mentornya di tingkat 10%.
 3. Tombol "Bayar (Simulasi)" mengubah status booking menjadi `paid` dan slot jadwal menjadi terpakai.
 4. Kontak mentor dan jadwal muncul di dashboard tim pada kartu "Sesi mentor".
 
@@ -2067,7 +2067,8 @@ create policy "contacts writable by owner" on profile_contacts
 | `record_case_attempt(p_question uuid, p_text text, p_feedback jsonb, p_score numeric)` | Maksimal 3 percobaan | `api/ai/case-feedback` |
 | `redeem_promo(p_code text, p_course uuid)` | Cek kuota dan masa berlaku, tambah `course_access` | `belajar/actions.ts` |
 | `simulate_course_purchase(p_course uuid)` | Tambah `course_access` sumber `simulated_payment` | `belajar/actions.ts` |
-| `create_booking(p_team uuid, p_service uuid, p_slot uuid)` | Cek anggota tim dan slot kosong. Hitung `platform_fee = round(price × 0,15)`, `mentor_share = price − platform_fee` | `mentor/actions.ts` |
+| `mentor_fee_rate(p_mentor uuid)` | `0,10` kalau mentor punya minimal `mentor_fee_threshold()` (10) booking `paid` atau `done`, selain itu `0,15`. Ambang ada di satu tempat ini | Dipanggil `create_booking` |
+| `create_booking(p_team uuid, p_service uuid, p_slot uuid)` | Cek anggota tim dan slot kosong. Hitung `platform_fee = round(price × mentor_fee_rate(mentor))`, `mentor_share = price − platform_fee`. Booking lama tetap memakai angka yang tersimpan | `mentor/actions.ts` |
 | `simulate_booking_payment(p_booking uuid)` | Status `paid`, `paid_at`, slot terpakai, notifikasi | `mentor/actions.ts` |
 | `expire_old_invites()` | Undangan `pending` lebih dari 7 hari jadi `expired`. Dijadwalkan harian dengan `pg_cron` | Cron |
 
@@ -2653,5 +2654,5 @@ Isi `AGENTS.md`: peta repo, perintah, peta bagian PRD, delapan aturan domain, at
 - [ ] Siapa yang punya akses admin di Supabase dan Vercel?
 - [ ] Logo dan domain Recomp AI. Sementara: huruf "r" di kotak biru (bagian 9.7).
 - [ ] Mentor asli yang bisa dimintai izin untuk demo.
-- [ ] Persentase potongan platform (15%, sebelumnya diusulkan 20%) dan harga layanan contoh.
+- [ ] Persentase potongan platform (15%, 10% setelah 10 sesi; sebelumnya diusulkan 20%) dan harga layanan contoh.
 - [ ] Biaya semifinal dari panitia dan siapa yang membayar.
