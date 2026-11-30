@@ -20,10 +20,8 @@ Teams then prepare through short courses and paid mentor sessions (simulated).
 - Live: https://recomp-ai-b6d1.vercel.app (uses a hosted Supabase project). To run it on your own
   machine, see [Setup](#setup), about 10 minutes the first time
 - Demo accounts: on the live demo, sign in with Google or with email and password on `/masuk`.
-  Locally, sign up with email and password; local Supabase skips email confirmation, so the
-  account works at once. To open `/admin`, see [Make yourself an admin](#make-yourself-an-admin)
-  <!-- TODO(Malik): say whether the hosted Supabase project requires email confirmation for email
-  sign-ups. supabase/config.toml (enable_confirmations = false) covers only local Supabase. -->
+  Locally, sign up with email and password. Neither asks for email confirmation, so a new account
+  works at once. To open `/admin`, see [Make yourself an admin](#make-yourself-an-admin)
 - Simulated data: profiles, mentors and payments marked "Simulasi" are fictional, on both the live
   demo and the local setup
 
