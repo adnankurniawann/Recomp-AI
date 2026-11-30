@@ -1,6 +1,6 @@
 // One-line reasons from code templates, never an LLM (PRD §7.4, ADR 0002).
 import { COMPETITION_CATEGORY_LABELS, LEVEL_LABELS } from "../constants";
-import { reviewsCount, teamworkShift } from "./score";
+import { reviewsCount, teamworkShift } from "./teamwork";
 import type {
   CandidateInput,
   FactorKey,
